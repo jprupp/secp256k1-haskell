@@ -4,7 +4,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.0] - Unreleased
+
+### Added
+- `Crypto.Secp256k1.EllSwift`: the ElligatorSwift encoding of public keys
+  (`EllSwift`, `ellSwift`, `ellSwiftCreate`, `ellSwiftCreateIO`,
+  `ellSwiftEncode`, `ellSwiftDecode`) and the x-only Diffie-Hellman exchange
+  of BIP 324 (`Party`, `ellSwiftXdhBip324`), through the `ellswift` module of
+  libsecp256k1, for the encrypted transport of the Bitcoin network. The
+  internal module `Crypto.Secp256k1.Internal.EllSwift` has the raw
+  constructor.
+- The flag `ellswift`, on by default: the module needs libsecp256k1 0.4.0 or
+  later. Ubuntu 24.04 ships 0.2.0, without it; turn the flag off there.
+- Tests with every vector of BIP 324 that the API can reach: the 76 of
+  `ellswift_decode_test_vectors.csv`, the 98 values of t of
+  `xswiftec_inv_test_vectors.csv` (decoded back to x: the inverse map itself
+  is not in the API of libsecp256k1), and the keys and shared secrets of the
+  7 rows of `packet_encoding_test_vectors.csv`, copied into `test/data`.
 
 ### Changed
 - CI runs through the workflow that the Haskell packages of jprupp share in

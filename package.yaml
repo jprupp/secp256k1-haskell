@@ -1,5 +1,5 @@
 name: secp256k1-haskell
-version: 3.0.0
+version: 3.1.0
 synopsis: Bindings for secp256k1
 description: Sign and verify signatures using the secp256k1 library.
 category: Crypto
@@ -12,9 +12,14 @@ homepage: http://github.com/jprupp/secp256k1-haskell#readme
 extra-source-files:
   - CHANGELOG.md
   - README.md
+  - test/data/*.csv
 flags:
   recovery:
     description: Bind the ECDSA public key recovery module of libsecp256k1. The library must have been built with it (--enable-module-recovery), as the packages of the Linux distributions, Homebrew and Nixpkgs are. Turn the flag off for a library built without it.
+    manual: true
+    default: true
+  ellswift:
+    description: Bind the ElligatorSwift module of libsecp256k1, which BIP 324 uses. The library must be version 0.4.0 or later, built with the module, which is the default; Ubuntu 24.04 ships 0.2.0, without it. Turn the flag off for a library without it.
     manual: true
     default: true
 dependencies:
@@ -50,6 +55,12 @@ library:
         - Crypto.Secp256k1.Recovery
       other-modules:
         - Crypto.Secp256k1.Internal.RecoveryOps
+    - condition: flag(ellswift)
+      exposed-modules:
+        - Crypto.Secp256k1.EllSwift
+        - Crypto.Secp256k1.Internal.EllSwift
+      other-modules:
+        - Crypto.Secp256k1.Internal.EllSwiftOps
 tests:
   spec:
     main: Spec.hs
@@ -83,3 +94,9 @@ tests:
           - Crypto.Secp256k1.Internal.Recovery
           - Crypto.Secp256k1.Internal.RecoveryOps
           - Crypto.Secp256k1.Recovery
+      - condition: flag(ellswift)
+        cpp-options: -DELLSWIFT
+        other-modules:
+          - Crypto.Secp256k1.EllSwift
+          - Crypto.Secp256k1.Internal.EllSwift
+          - Crypto.Secp256k1.Internal.EllSwiftOps

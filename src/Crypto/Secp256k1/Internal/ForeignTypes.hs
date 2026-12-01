@@ -46,6 +46,24 @@ data SchnorrSig64
 -- | Auxiliary randomness for BIP-340 signing, 32 bytes.
 data AuxRand32
 
+-- | ElligatorSwift encoding of a public key, 64 bytes: two field elements u
+-- and t as 32-byte big-endian numbers.
+data EllSwift64
+
+-- | Hash function of @secp256k1_ellswift_xdh@, as
+-- @secp256k1_ellswift_xdh_hash_function@: it writes the shared secret from
+-- the shared x coordinate and the two encoded public keys. The bindings only
+-- pass the one that libsecp256k1 defines for BIP 324. The arguments are the
+-- output, the shared x coordinate (32 bytes), the encodings of party A and
+-- party B (64 bytes each) and the data pointer.
+type XdhHashFun a =
+  Ptr CUChar ->
+  Ptr CUChar ->
+  Ptr CUChar ->
+  Ptr CUChar ->
+  Ptr a ->
+  IO CInt
+
 -- | Flags passed to @secp256k1_ec_pubkey_serialize@.
 type SerFlags = CUInt
 

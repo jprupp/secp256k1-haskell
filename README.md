@@ -87,6 +87,7 @@ and, through it, of the rest of the Haskoin libraries.
 | Taproot (BIP-341)    | Tweaking an x-only public key and its secret key                                               |
 | Key arithmetic       | Add or multiply secret and public keys by a tweak, negate, combine public keys                 |
 | Recovery             | Recoverable ECDSA signatures and public key recovery, as Bitcoin signed messages use           |
+| ElligatorSwift       | Public keys encoded as 64 random-looking bytes, and the x-only Diffie-Hellman exchange of BIP 324 |
 | Safety               | Validated values, no aborts, length checks before every C call, one read-only context for all threads |
 | Testing              | QuickCheck `Arbitrary` instances for secret keys, hashes and tweaks                            |
 
@@ -94,8 +95,9 @@ and, through it, of the rest of the Haskoin libraries.
 
 - No hashing. Pass a 32-byte hash you computed with a hash library, such as
   `cryptohash-sha256` or haskoin-core.
-- No ECDH, MuSig2 or adaptor signatures, although libsecp256k1 or its
-  forks offer some of them.
+- No plain ECDH, MuSig2 or adaptor signatures, although libsecp256k1 or its
+  forks offer some of them. The one Diffie-Hellman exchange bound is that of
+  BIP 324, on ElligatorSwift encodings.
 - No secure erasure of secret keys from memory. See [Security notes](#security-notes).
 
 ## Installation
@@ -141,6 +143,13 @@ If your library was built without the recovery module, build this package with
 the `recovery` flag off: `stack build --flag secp256k1-haskell:-recovery`, or
 `cabal build -f -recovery`. Everything except `Crypto.Secp256k1.Recovery` still
 works.
+
+ElligatorSwift (`Crypto.Secp256k1.EllSwift`) needs libsecp256k1 **0.4.0 or
+later**, built with its `ellswift` module, which is on by default. Ubuntu 24.04
+ships 0.2.0, which does not have it; Ubuntu 26.04, Fedora, Homebrew and Nixpkgs
+ship versions that do. With an older library, build this package with the
+`ellswift` flag off: `stack build --flag secp256k1-haskell:-ellswift`, or
+`cabal build -f -ellswift`.
 
 ### Step by step with Stack
 
@@ -387,6 +396,21 @@ let r = signRecMsg key m
 recover r m -- Just the signer's PubKey
 ```
 
+### ElligatorSwift and BIP 324
+
+```haskell
+import Crypto.Secp256k1.EllSwift
+
+-- each side makes its encoded key with fresh randomness and sends the 64 bytes
+ours <- ellSwiftCreateIO key
+-- the initiator of the connection is party A, the responder party B
+let secret = ellSwiftXdhBip324 ours theirs key PartyA -- 32 bytes
+ellSwiftDecode theirs -- the PubKey behind an encoding, if one needs it
+```
+
+The exchange is unauthenticated: it stops a passive observer, not a man in the
+middle. See the module header.
+
 ### Testing with QuickCheck
 
 `SecKey`, `Msg` and `Tweak` have `Arbitrary` instances, so properties can
@@ -415,12 +439,13 @@ prop_roundTrip key m =
 | --------------------------------------- | --------------------------------------------------------- |
 | `Crypto.Secp256k1`                      | The public API: keys, ECDSA, Schnorr, tweaks              |
 | `Crypto.Secp256k1.Recovery`             | Recoverable signatures and public key recovery            |
+| `Crypto.Secp256k1.EllSwift`             | ElligatorSwift encodings and the BIP 324 key exchange     |
 | `Crypto.Secp256k1.Internal.*`           | Raw constructors and helpers; no stability promise        |
 
-The exposed internal modules are `Base`, `Recovery`, `ForeignTypes` and
-`Util`. The modules that hold the global context (`Context`), create contexts
-(`ContextOps`) or bind the C functions, which all take a context (`BaseOps`,
-`RecoveryOps`), are hidden. Nothing a program can import makes, takes or names
+The exposed internal modules are `Base`, `Recovery`, `EllSwift`, `ForeignTypes`
+and `Util`. The modules that hold the global context (`Context`), create
+contexts (`ContextOps`) or bind the C functions, which all take a context
+(`BaseOps`, `RecoveryOps`, `EllSwiftOps`), are hidden. Nothing a program can import makes, takes or names
 a context, so the raw foreign imports cannot be called from outside the
 package. The tests reach them by compiling the sources of the library
 themselves.
