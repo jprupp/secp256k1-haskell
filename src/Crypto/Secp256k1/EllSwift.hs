@@ -34,10 +34,13 @@
 -- The module is in libsecp256k1 from version 0.4.0 on, and the build turns
 -- it on by default. Ubuntu 24.04 ships 0.2.0, which does not have it; Fedora,
 -- Arch, Homebrew, Nixpkgs and Ubuntu 26.04 ship versions that do. This
--- package binds it when its @ellswift@ flag is on, which is the default.
--- With an older library, the first program to link fails with an undefined
--- reference to @secp256k1_ellswift_create@. Build the package with
--- @-f -ellswift@ then, and this module is not available.
+-- package binds it when its @ellswift@ flag is on, which is the default,
+-- and then asks pkg-config for libsecp256k1 0.4.0 or later: with an older
+-- library the build stops at the configure step and names the version it
+-- found. Build the package with @-f -ellswift@ then, and this module is not
+-- available. A library of 0.4.0 or later built without the module (it is
+-- on by default) fails later, at the link, with an undefined reference to
+-- @secp256k1_ellswift_create@.
 --
 -- == Values
 --

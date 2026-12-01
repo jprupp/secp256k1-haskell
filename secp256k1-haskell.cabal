@@ -79,6 +79,8 @@ library
         Crypto.Secp256k1.Internal.EllSwift
     other-modules:
         Crypto.Secp256k1.Internal.EllSwiftOps
+    pkgconfig-depends:
+        libsecp256k1 >= 0.4.0
 
 test-suite spec
   type: exitcode-stdio-1.0
@@ -133,4 +135,6 @@ test-suite spec
         Crypto.Secp256k1.Internal.EllSwift
         Crypto.Secp256k1.Internal.EllSwiftOps
     cpp-options: -DELLSWIFT
+    pkgconfig-depends:
+        libsecp256k1 >= 0.4.0
   build-tool-depends: hspec-discover:hspec-discover

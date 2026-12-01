@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   internal module `Crypto.Secp256k1.Internal.EllSwift` has the raw
   constructor.
 - The flag `ellswift`, on by default: the module needs libsecp256k1 0.4.0 or
-  later. Ubuntu 24.04 ships 0.2.0, without it; turn the flag off there.
+  later, which the package then asks pkg-config for, so that an older
+  library stops the build at the configure step with its version. Ubuntu
+  24.04 ships 0.2.0, without it; turn the flag off there.
 - Tests with every vector of BIP 324 that the API can reach: the 76 of
   `ellswift_decode_test_vectors.csv`, the 98 values of t of
   `xswiftec_inv_test_vectors.csv` (decoded back to x: the inverse map itself

@@ -56,6 +56,10 @@ library:
       other-modules:
         - Crypto.Secp256k1.Internal.RecoveryOps
     - condition: flag(ellswift)
+      # the ellswift module came with libsecp256k1 0.4.0: an older library
+      # fails here, with its version, rather than at the link
+      pkg-config-dependencies:
+        - libsecp256k1 >= 0.4.0
       exposed-modules:
         - Crypto.Secp256k1.EllSwift
         - Crypto.Secp256k1.Internal.EllSwift
@@ -96,6 +100,8 @@ tests:
           - Crypto.Secp256k1.Recovery
       - condition: flag(ellswift)
         cpp-options: -DELLSWIFT
+        pkg-config-dependencies:
+          - libsecp256k1 >= 0.4.0
         other-modules:
           - Crypto.Secp256k1.EllSwift
           - Crypto.Secp256k1.Internal.EllSwift
