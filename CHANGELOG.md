@@ -2,9 +2,10 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
-and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
+and this project adheres to the [Haskell Package Versioning Policy](https://pvp.haskell.org/),
+in which the first two numbers together are the major version.
 
-## [3.1.0] - Unreleased
+## [3.1.0] - 2026-12-02
 
 ### Added
 - `Crypto.Secp256k1.EllSwift`: the ElligatorSwift encoding of public keys
@@ -25,7 +26,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   7 rows of `packet_encoding_test_vectors.csv`, copied into `test/data`.
 
 This release breaks the API: a record update of a value of the package no
-longer compiles. It needs a major version.
+longer compiles. It needs a major version: 3.1 is one under the Package
+Versioning Policy.
 
 ### Changed
 - `Msg`, `SecKey`, `PubKey`, `Sig`, `CompactSig`, `Tweak`, `SchnorrSig` and
