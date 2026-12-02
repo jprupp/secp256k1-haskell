@@ -50,7 +50,7 @@ import Text.Read
   )
 
 -- | ElligatorSwift encoding of a public key: 64 bytes, two field elements u
--- and t as 32-byte big-endian numbers. Unlike the @get@ field of a 'PubKey',
+-- and t as 32-byte big-endian numbers. Unlike the @get@ field of a t'PubKey',
 -- these bytes are a standard encoding, the same on every platform, and they
 -- are what BIP 324 sends on the wire.
 --
@@ -132,7 +132,7 @@ ellSwiftCreate (SecKey sec_key) aux = case aux of
         withAux $ \aux_ptr -> do
           out <- withOutput 64 $ \ell_ptr ->
             isSuccess <$> Ops.ellSwiftCreate globalContext ell_ptr sec_key_ptr aux_ptr
-          -- It fails only for a secret key out of range, which a 'SecKey' is
+          -- It fails only for a secret key out of range, which a t'SecKey' is
           -- not.
           maybe (error "could not create ElligatorSwift public key") (return . EllSwift) out
   where

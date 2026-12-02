@@ -14,6 +14,10 @@ in which the first two numbers together are the major version.
   Cabal's check asked for them.
 - `CHANGELOG.md` and `README.md` are in `extra-doc-files`, where Cabal wants
   documentation, instead of `extra-source-files`.
+- The Haddock links to `PubKey`, `Sig`, `SecKey`, `Msg`, `Tweak`,
+  `CompactSig`, `SchnorrSig`, `RecSig` and `EllSwift` name the type
+  (`t'PubKey'`): each type has a constructor of the same name in the
+  internal modules, which made every such link ambiguous.
 
 ## [3.1.0] - 2026-12-02
 

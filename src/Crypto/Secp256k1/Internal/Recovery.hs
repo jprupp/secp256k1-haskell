@@ -8,15 +8,15 @@
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE NoFieldSelectors #-}
 
--- | Internal module. Everything is exported, including the raw 'RecSig'
+-- | Internal module. Everything is exported, including the raw t'RecSig'
 -- constructor that "Crypto.Secp256k1.Recovery" hides, and there is no API
 -- stability guarantee. This module is only built when the @recovery@ flag of
 -- the package is on.
 --
--- A 'RecSig' built with the raw constructor skips validation. Every function
+-- A t'RecSig' built with the raw constructor skips validation. Every function
 -- here still checks the length of its bytes before calling the C library and
 -- raises an 'Control.Exception.ErrorCall' when the length is wrong, but it
--- does not check the content. A raw 'RecSig' with invalid content makes
+-- does not check the content. A raw t'RecSig' with invalid content makes
 -- functions return 'Nothing', a value that does not verify, or throw, never
 -- abort or read outside a buffer.
 --
@@ -70,7 +70,7 @@ import Text.Read
   )
 
 -- | ECDSA signature with a recovery id, in the internal representation of
--- libsecp256k1 (65 bytes). A valid 'RecSig' has both components in the range
+-- libsecp256k1 (65 bytes). A valid t'RecSig' has both components in the range
 -- 1 to n−1, where n is the order of the curve, and a recovery id of 0 to 3.
 --
 -- The bytes in @get@ are opaque. They are not a standard encoding, and they
@@ -85,7 +85,7 @@ import Text.Read
 newtype RecSig = RecSig ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
--- | The bytes of a 'RecSig', read as @x.get@. @get@ is not a field, so no
+-- | The bytes of a t'RecSig', read as @x.get@. @get@ is not a field, so no
 -- record update can replace them: see the instances of
 -- "Crypto.Secp256k1.Internal.Base".
 instance HasField "get" RecSig ByteString where
@@ -119,7 +119,7 @@ recSigFromEncoding bs = do
   importCompactRecSig (CompactSig (BS.take 64 bs)) (BS.last bs)
 
 -- | Import a recoverable signature from the bytes of its internal
--- representation, as found in the @get@ field of a 'RecSig' on the same
+-- representation, as found in the @get@ field of a t'RecSig' on the same
 -- platform. 'Nothing' unless the bytes are the canonical representation of a
 -- signature whose components are both in the range 1 to n−1, with a recovery
 -- id of 0 to 3. Signatures from other sources go through
@@ -135,7 +135,7 @@ recSig bs
 -- that the id is 0 to 3. Comparing the bytes rejects non-canonical forms, so
 -- that each signature has one representation and 'Eq' is meaningful. Zero
 -- components are rejected too, so that 'convertRecSig' always gives a valid
--- 'Sig'.
+-- t'Sig'.
 isCanonicalRecSig :: ByteString -> Bool
 isCanonicalRecSig bs =
   BS.length bs == 65
@@ -212,7 +212,7 @@ importCompactRecSig (CompactSig compact) rec_id = do
   guard (rec_id <= 3)
   -- libsecp256k1 accepts a zero component here and only refuses it in
   -- 'recover'. It is rejected here so that 'convertRecSig' always gives a
-  -- valid 'Sig', as 'Crypto.Secp256k1.importCompactSig' does.
+  -- valid t'Sig', as 'Crypto.Secp256k1.importCompactSig' does.
   guard (hasNonZeroComponents compact)
   unsafePerformIO $
     useFixedByteString "CompactSig" 64 compact $ \(compact_ptr, _) ->

@@ -15,7 +15,7 @@
 -- == Design
 --
 -- * __Valid by construction.__ Every value goes through a smart constructor or
---   an import function that checks it. Code that holds a 'PubKey' or a 'Sig'
+--   an import function that checks it. Code that holds a t'PubKey' or a t'Sig'
 --   never has to wonder whether it is a point on the curve or a well-formed
 --   signature, and invalid input is refused at the boundary where it arrives.
 --
@@ -47,19 +47,19 @@
 -- Every value is built through a smart constructor or an import function
 -- that validates it, so a value of one of these types is always well formed:
 --
--- * 'SecKey': a 32-byte big-endian number in the range 1 to n−1, where n is
+-- * t'SecKey': a 32-byte big-endian number in the range 1 to n−1, where n is
 --   the order of the curve ('secKey').
--- * 'PubKey': a point on the curve ('importPubKey' for the SEC1 encoding).
--- * 'Sig': a signature whose components are both in the range 1 to n−1
+-- * t'PubKey': a point on the curve ('importPubKey' for the SEC1 encoding).
+-- * t'Sig': a signature whose components are both in the range 1 to n−1
 --   ('importSig' for DER, 'importCompactSig' for the compact encoding).
--- * 'Msg': a 32-byte hash ('msg').
--- * 'Tweak': a 32-byte big-endian number in the range 0 to n−1 ('tweak').
--- * 'SchnorrSig': a 64-byte BIP-340 signature ('schnorrSig' checks the
+-- * t'Msg': a 32-byte hash ('msg').
+-- * t'Tweak': a 32-byte big-endian number in the range 0 to n−1 ('tweak').
+-- * t'SchnorrSig': a 64-byte BIP-340 signature ('schnorrSig' checks the
 --   length, 'verifySchnorr' the values).
 --
 -- @x.get@ gives the bytes of a value, with @OverloadedRecordDot@. For
--- 'SecKey', 'Msg', 'Tweak', 'CompactSig' and 'SchnorrSig' these are the
--- standard big-endian bytes. For 'PubKey' and 'Sig' they are the internal
+-- t'SecKey', t'Msg', t'Tweak', t'CompactSig' and t'SchnorrSig' these are the
+-- standard big-endian bytes. For t'PubKey' and t'Sig' they are the internal
 -- representation of libsecp256k1, which is opaque and not portable. Use
 -- 'exportPubKey', 'exportSig' and 'exportCompactSig' to serialize those.
 -- @get@ is not a field, so a record update cannot replace the bytes of a
@@ -67,10 +67,10 @@
 -- "Crypto.Secp256k1.Internal.Base".
 --
 -- 'Show', 'Read' and 'Data.String.IsString' use hex of a standard encoding: compressed
--- SEC1 for 'PubKey', compact for 'Sig', and the plain bytes for the others.
--- The one exception is 'Show' for 'SecKey', which prints @SecKey \<redacted\>@
+-- SEC1 for t'PubKey', compact for t'Sig', and the plain bytes for the others.
+-- The one exception is 'Show' for t'SecKey', which prints @SecKey \<redacted\>@
 -- instead of the key, so that a key never reaches a log by accident. 'Read'
--- and 'Data.String.IsString' for 'SecKey' still parse hex.
+-- and 'Data.String.IsString' for t'SecKey' still parse hex.
 --
 -- The raw constructors are not exported from this module. They are in
 -- "Crypto.Secp256k1.Internal.Base", which has no API stability guarantee.
@@ -78,7 +78,7 @@
 -- == Schnorr signatures
 --
 -- BIP-340 public keys are x-only: the 32-byte x coordinate of a point whose
--- y coordinate is even. This module keeps them as 'PubKey' and converts with
+-- y coordinate is even. This module keeps them as t'PubKey' and converts with
 -- 'importXOnlyPubKey' and 'exportXOnlyPubKey'. 'verifySchnorr' uses only the
 -- x coordinate, so a key and its negation verify the same signatures.
 -- 'tweakAddXOnlyPubKey' and 'tweakAddXOnlySecKey' apply a BIP-341 Taproot

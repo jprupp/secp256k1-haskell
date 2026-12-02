@@ -14,7 +14,7 @@
 -- A value built with a raw constructor skips validation. Every function here
 -- still checks the length of its bytes before calling the C library and
 -- raises an 'Control.Exception.ErrorCall' when the length is wrong, but it does not check the
--- content. A raw 'PubKey' or 'Sig' with invalid content makes functions
+-- content. A raw t'PubKey' or t'Sig' with invalid content makes functions
 -- return 'Nothing', 'False' or throw, never abort or read outside a buffer.
 --
 -- No function here takes a context. They all use the single global context
@@ -136,7 +136,7 @@ newtype Msg = Msg ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | ECDSA signature in the internal representation of libsecp256k1 (64
--- bytes). Both components of a valid 'Sig' are in the range 1 to n−1, where n
+-- bytes). Both components of a valid t'Sig' are in the range 1 to n−1, where n
 -- is the order of the curve.
 --
 -- The bytes in @get@ are opaque and not portable. Use 'exportSig' (DER) or
@@ -170,7 +170,7 @@ newtype Tweak = Tweak ByteString
 newtype CompactSig = CompactSig ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
--- | BIP-340 Schnorr signature. Unlike 'Sig', the 64 bytes in @get@ are the
+-- | BIP-340 Schnorr signature. Unlike t'Sig', the 64 bytes in @get@ are the
 -- serialized form that BIP-340 defines, r‖s as 32-byte big-endian numbers,
 -- which is the same on every platform. 'schnorrSig' only checks the length.
 -- 'verifySchnorr' checks the values. 'Show', 'Read' and 'IsString' use hex.
@@ -182,7 +182,7 @@ newtype SchnorrSig = SchnorrSig ByteString
 -- @get@ is not a field, on purpose. A field that a module exports reads the
 -- bytes, but it also lets a record update replace them, as in
 -- @key {get = bytes}@, even where the constructor is hidden, and an update
--- checks nothing. A 'PubKey' that is no point of the curve would then reach
+-- checks nothing. A t'PubKey' that is no point of the curve would then reach
 -- the functions of the package, and an address made of it could never be
 -- spent. These instances give the reading without the update. The one way
 -- around the checks left is @to@ of 'GHC.Generics.Generic', which no
@@ -310,7 +310,7 @@ instance IsString SchnorrSig where
 instance Show SchnorrSig where
   showsPrec _ = showsHex . (.get)
 
--- | Parse the 64-byte compact encoding into a 'Sig'. Used by the 'Read' and
+-- | Parse the 64-byte compact encoding into a t'Sig'. Used by the 'Read' and
 -- 'IsString' instances.
 sigFromCompactBytes :: ByteString -> Maybe Sig
 sigFromCompactBytes = importCompactSig <=< compactSig
@@ -364,7 +364,7 @@ belowCurveOrder :: ByteString -> Bool
 belowCurveOrder bs = BS.length bs == 32 && bs < curveOrder
 
 -- | Import a signature from the bytes of its internal representation, as
--- found in the @get@ field of a 'Sig' on the same platform. 'Nothing' unless
+-- found in the @get@ field of a t'Sig' on the same platform. 'Nothing' unless
 -- the bytes are the canonical representation of a signature whose components
 -- are both in the range 1 to n−1. Signatures from other sources go through
 -- 'importSig' or 'importCompactSig'.
@@ -400,7 +400,7 @@ hasNonZeroComponents compact =
   BS.take 32 compact /= zero32 && BS.drop 32 compact /= zero32
 
 -- | Import a public key from the bytes of its internal representation, as
--- found in the @get@ field of a 'PubKey' on the same platform. 'Nothing'
+-- found in the @get@ field of a t'PubKey' on the same platform. 'Nothing'
 -- unless the bytes are the canonical representation of a point on the curve.
 -- Keys from other sources go through 'importPubKey'.
 pubKey :: ByteString -> Maybe PubKey
@@ -647,7 +647,7 @@ signMsgLowR key m = go 0 (signMsg key m)
 
 -- | Compute the public key of a secret key.
 --
--- It is a pure function and cannot fail, because a 'SecKey' is valid by
+-- It is a pure function and cannot fail, because a t'SecKey' is valid by
 -- construction.
 derivePubKey :: SecKey -> PubKey
 derivePubKey (SecKey sec_key) =
@@ -728,7 +728,7 @@ combinePubKeys pubs
 
 -- | Negate a tweak modulo the curve order: @n − tweak@, or zero for zero.
 -- Adding a tweak and then its negation gives the original key back.
--- 'Nothing' only for a raw 'Tweak' that is not below the curve order.
+-- 'Nothing' only for a raw t'Tweak' that is not below the curve order.
 tweakNegate :: Tweak -> Maybe Tweak
 tweakNegate (Tweak t)
   | t == zero32 = Just (Tweak t)
@@ -867,7 +867,7 @@ verifySchnorr (PubKey pub_key) (SchnorrSig sig_bs) (Msg m) =
 -- how BIP-341 derives a Taproot output key from an internal key. The result
 -- is a full point: its x coordinate is the tweaked x-only key, and the parity
 -- of its y coordinate goes into the control block of a script path spend.
--- 'Nothing' if the result is the point at infinity, or for a raw 'Tweak' that
+-- 'Nothing' if the result is the point at infinity, or for a raw t'Tweak' that
 -- is not below the curve order.
 tweakAddXOnlyPubKey :: PubKey -> Tweak -> Maybe PubKey
 tweakAddXOnlyPubKey (PubKey pub_key) (Tweak t) =
@@ -881,7 +881,7 @@ tweakAddXOnlyPubKey (PubKey pub_key) (Tweak t) =
 -- public key: the secret key is negated first when its public key has an odd
 -- y coordinate, then the tweak is added. The result signs for the Taproot
 -- output of 'tweakAddXOnlyPubKey' in a key path spend. 'Nothing' if the
--- result is zero, or for a raw 'Tweak' that is not below the curve order.
+-- result is zero, or for a raw t'Tweak' that is not below the curve order.
 tweakAddXOnlySecKey :: SecKey -> Tweak -> Maybe SecKey
 tweakAddXOnlySecKey (SecKey sec_key) (Tweak t) =
   unsafePerformIO $
