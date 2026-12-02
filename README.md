@@ -310,7 +310,10 @@ recommends, to protect against fault attacks.
 | `RecSig`     | ECDSA signature with its recovery id                     | `signRecMsg`, `importCompactRecSig`     |
 
 Here n is the order of the curve. The raw constructors are hidden, so these
-are the only ways to build values. Each type has a `get` field with its bytes.
+are the only ways to build values. `x.get` gives the bytes of a value, with
+`OverloadedRecordDot`. It is not a field, so a record update such as
+`key {get = bytes}` does not compile: an update would replace the bytes
+without the checks.
 `Show` prints hex, except for `SecKey`, which it redacts. See
 [Security notes](#security-notes).
 

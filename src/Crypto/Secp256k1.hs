@@ -57,11 +57,14 @@
 -- * 'SchnorrSig': a 64-byte BIP-340 signature ('schnorrSig' checks the
 --   length, 'verifySchnorr' the values).
 --
--- The @get@ field of each type gives its bytes. For 'SecKey', 'Msg', 'Tweak',
--- 'CompactSig' and 'SchnorrSig' these are the standard big-endian bytes. For 'PubKey' and
--- 'Sig' they are the internal representation of libsecp256k1, which is
--- opaque and not portable. Use 'exportPubKey', 'exportSig' and
--- 'exportCompactSig' to serialize those.
+-- @x.get@ gives the bytes of a value, with @OverloadedRecordDot@. For
+-- 'SecKey', 'Msg', 'Tweak', 'CompactSig' and 'SchnorrSig' these are the
+-- standard big-endian bytes. For 'PubKey' and 'Sig' they are the internal
+-- representation of libsecp256k1, which is opaque and not portable. Use
+-- 'exportPubKey', 'exportSig' and 'exportCompactSig' to serialize those.
+-- @get@ is not a field, so a record update cannot replace the bytes of a
+-- value without the checks: see the instances of
+-- "Crypto.Secp256k1.Internal.Base".
 --
 -- 'Show', 'Read' and 'Data.String.IsString' use hex of a standard encoding: compressed
 -- SEC1 for 'PubKey', compact for 'Sig', and the plain bytes for the others.
@@ -149,22 +152,22 @@
 -- the package is on, which is the default.
 module Crypto.Secp256k1
   ( -- * Messages
-    Msg (get),
+    Msg,
     msg,
 
     -- * Secret Keys
-    SecKey (get),
+    SecKey,
     secKey,
     derivePubKey,
 
     -- * Public Keys
-    PubKey (get),
+    PubKey,
     pubKey,
     importPubKey,
     exportPubKey,
 
     -- * Signatures
-    Sig (get),
+    Sig,
     sig,
     signMsg,
     signMsgLowR,
@@ -178,13 +181,13 @@ module Crypto.Secp256k1
     exportSig,
 
     -- ** Compact
-    CompactSig (get),
+    CompactSig,
     compactSig,
     exportCompactSig,
     importCompactSig,
 
     -- * Addition & Multiplication
-    Tweak (get),
+    Tweak,
     tweak,
     tweakAddSecKey,
     tweakMulSecKey,
@@ -194,7 +197,7 @@ module Crypto.Secp256k1
     tweakNegate,
 
     -- * Schnorr Signatures (BIP-340)
-    SchnorrSig (get),
+    SchnorrSig,
     schnorrSig,
     signSchnorr,
     signSchnorrWithAux,
