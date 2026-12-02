@@ -49,15 +49,15 @@
 --
 -- 'RecSig' is built through 'signRecMsg', 'importCompactRecSig' or 'recSig',
 -- which validate it, so a 'RecSig' always has both components in the range 1
--- to n−1 and an id of 0 to 3. Its @get@ field gives the internal
--- representation of libsecp256k1, which is opaque and not portable. 'Show',
+-- to n−1 and an id of 0 to 3. @x.get@ gives the internal representation
+-- of libsecp256k1, which is opaque and not portable. 'Show',
 -- 'Read' and 'Data.String.IsString' use hex of r and s as 32-byte big-endian
 -- numbers followed by the id as one byte. The raw constructor is in
 -- "Crypto.Secp256k1.Internal.Recovery", which has no API stability
 -- guarantee.
 module Crypto.Secp256k1.Recovery
   ( -- * Recoverable signatures
-    RecSig (get),
+    RecSig,
     recSig,
     signRecMsg,
     recover,

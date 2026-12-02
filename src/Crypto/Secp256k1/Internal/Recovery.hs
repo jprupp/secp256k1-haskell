@@ -1,7 +1,10 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DuplicateRecordFields #-}
+{-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE NoFieldSelectors #-}
 
@@ -56,6 +59,7 @@ import Data.String (IsString (..))
 import Data.Word (Word8)
 import Foreign (alloca, allocaBytes, nullFunPtr, nullPtr, peek)
 import GHC.Generics (Generic)
+import GHC.Records (HasField (..))
 import System.IO.Unsafe (unsafePerformIO)
 import Text.Read
   ( Lexeme (String),
@@ -78,8 +82,14 @@ import Text.Read
 -- 'Show', 'Read' and 'IsString' use hex of the 65-byte encoding that
 -- 'exportCompactRecSig' gives: r and s as 32-byte big-endian numbers, then
 -- the recovery id as one byte.
-newtype RecSig = RecSig {get :: ByteString}
+newtype RecSig = RecSig ByteString
   deriving (Eq, Generic, Hashable, NFData)
+
+-- | The bytes of a 'RecSig', read as @x.get@. @get@ is not a field, so no
+-- record update can replace them: see the instances of
+-- "Crypto.Secp256k1.Internal.Base".
+instance HasField "get" RecSig ByteString where
+  getField (RecSig bytes) = bytes
 
 instance Read RecSig where
   readPrec = parens $ do

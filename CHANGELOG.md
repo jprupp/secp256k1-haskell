@@ -6,7 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+This release breaks the API: a record update of a value of the package no
+longer compiles. It needs a major version.
+
 ### Changed
+- `Msg`, `SecKey`, `PubKey`, `Sig`, `CompactSig`, `Tweak`, `SchnorrSig` and
+  `RecSig` have no field `get`. `x.get` still gives the bytes, through an
+  instance of `HasField` in `Crypto.Secp256k1.Internal.Base` and
+  `Crypto.Secp256k1.Internal.Recovery`. The constructors were hidden so
+  that every value is checked, but the field was exported, and a record
+  update such as `key {get = bytes}` replaced the bytes with no check: a
+  secret key of zeros, or a `PubKey` that is no point of the curve. Only an
+  update, or an import list that names `SecKey (get)`, has to change:
+  import the type alone.
 - CI runs through the workflow that the Haskell packages of jprupp share in
   [jprupp/tools](https://github.com/jprupp/tools), with the check of
   `stack.yaml` for local paths (`check-stack-paths`) and the cache of the
