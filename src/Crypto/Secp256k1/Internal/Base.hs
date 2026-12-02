@@ -1,7 +1,10 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE DuplicateRecordFields #-}
+{-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE NoFieldSelectors #-}
 
@@ -94,6 +97,7 @@ import Foreign
   )
 import Foreign.C (CUChar)
 import GHC.Generics (Generic)
+import GHC.Records (HasField (..))
 import System.Entropy (getEntropy)
 import System.IO.Unsafe (unsafePerformIO)
 import Test.QuickCheck
@@ -118,7 +122,7 @@ import Text.Read
 --
 -- 'Show', 'Read' and 'IsString' use the compressed SEC1 encoding in hex.
 -- 'Read' and 'IsString' also accept the uncompressed and hybrid encodings.
-newtype PubKey = PubKey {get :: ByteString}
+newtype PubKey = PubKey ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | 32-byte message hash to sign or verify.
@@ -128,7 +132,7 @@ newtype PubKey = PubKey {get :: ByteString}
 -- produce a signature that verifies without knowing the secret key.
 --
 -- 'Show', 'Read' and 'IsString' use hex.
-newtype Msg = Msg {get :: ByteString}
+newtype Msg = Msg ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | ECDSA signature in the internal representation of libsecp256k1 (64
@@ -141,7 +145,7 @@ newtype Msg = Msg {get :: ByteString}
 --
 -- 'Show', 'Read' and 'IsString' use the compact encoding in hex: r and s as
 -- 32-byte big-endian numbers.
-newtype Sig = Sig {get :: ByteString}
+newtype Sig = Sig ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | 32-byte secret key as a big-endian number in the range 1 to n−1, where n
@@ -152,26 +156,57 @@ newtype Sig = Sig {get :: ByteString}
 -- line or an error message without revealing it. Read the bytes from @get@
 -- when you mean to write a key out. They live in an ordinary 'ByteString', so
 -- the garbage collector copies them and nothing ever clears them from memory.
-newtype SecKey = SecKey {get :: ByteString}
+newtype SecKey = SecKey ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | 32-byte scalar as a big-endian number in the range 0 to n−1, to add to or
 -- multiply with a key. 'Show', 'Read' and 'IsString' use hex.
-newtype Tweak = Tweak {get :: ByteString}
+newtype Tweak = Tweak ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | Compact signature encoding: r and s as 32-byte big-endian numbers.
 -- 'compactSig' only checks the length. 'importCompactSig' checks the values.
 -- 'Show', 'Read' and 'IsString' use hex.
-newtype CompactSig = CompactSig {get :: ByteString}
+newtype CompactSig = CompactSig ByteString
   deriving (Eq, Generic, Hashable, NFData)
 
 -- | BIP-340 Schnorr signature. Unlike 'Sig', the 64 bytes in @get@ are the
 -- serialized form that BIP-340 defines, r‖s as 32-byte big-endian numbers,
 -- which is the same on every platform. 'schnorrSig' only checks the length.
 -- 'verifySchnorr' checks the values. 'Show', 'Read' and 'IsString' use hex.
-newtype SchnorrSig = SchnorrSig {get :: ByteString}
+newtype SchnorrSig = SchnorrSig ByteString
   deriving (Eq, Generic, Hashable, NFData)
+
+-- | The bytes of a value, read as @x.get@ with @OverloadedRecordDot@.
+--
+-- @get@ is not a field, on purpose. A field that a module exports reads the
+-- bytes, but it also lets a record update replace them, as in
+-- @key {get = bytes}@, even where the constructor is hidden, and an update
+-- checks nothing. A 'PubKey' that is no point of the curve would then reach
+-- the functions of the package, and an address made of it could never be
+-- spent. These instances give the reading without the update. The one way
+-- around the checks left is @to@ of 'GHC.Generics.Generic', which no
+-- program calls by accident, and the constructors of this module.
+instance HasField "get" PubKey ByteString where
+  getField (PubKey bytes) = bytes
+
+instance HasField "get" Msg ByteString where
+  getField (Msg bytes) = bytes
+
+instance HasField "get" Sig ByteString where
+  getField (Sig bytes) = bytes
+
+instance HasField "get" SecKey ByteString where
+  getField (SecKey bytes) = bytes
+
+instance HasField "get" Tweak ByteString where
+  getField (Tweak bytes) = bytes
+
+instance HasField "get" CompactSig ByteString where
+  getField (CompactSig bytes) = bytes
+
+instance HasField "get" SchnorrSig ByteString where
+  getField (SchnorrSig bytes) = bytes
 
 instance Read PubKey where
   readPrec = parens $ do
