@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the [Haskell Package Versioning Policy](https://pvp.haskell.org/),
 in which the first two numbers together are the major version.
 
+## [3.1.1] - 2026-12-02
+
+### Changed
+- Every dependency of the library has an upper bound, below its next major
+  version as the Package Versioning Policy counts it, so that a release of a
+  dependency that breaks its API cannot be picked by a solver unchecked.
+  Cabal's check asked for them.
+- `CHANGELOG.md` and `README.md` are in `extra-doc-files`, where Cabal wants
+  documentation, instead of `extra-source-files`.
+
 ## [3.1.0] - 2026-12-02
 
 ### Added

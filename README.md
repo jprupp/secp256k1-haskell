@@ -167,7 +167,7 @@ ship versions that do. With an older library, build this package with the
 
    ```yaml
    extra-deps:
-     - secp256k1-haskell-3.1.0
+     - secp256k1-haskell-3.1.1
      - base16-2.0
    ```
 

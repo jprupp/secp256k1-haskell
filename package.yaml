@@ -1,5 +1,5 @@
 name: secp256k1-haskell
-version: 3.1.0
+version: 3.1.1
 synopsis: Bindings for secp256k1
 description: Sign and verify signatures using the secp256k1 library.
 category: Crypto
@@ -10,9 +10,10 @@ license-file: LICENSE
 github: jprupp/secp256k1-haskell
 homepage: http://github.com/jprupp/secp256k1-haskell#readme
 extra-source-files:
+  - test/data/*.csv
+extra-doc-files:
   - CHANGELOG.md
   - README.md
-  - test/data/*.csv
 flags:
   recovery:
     description: Bind the ECDSA public key recovery module of libsecp256k1. The library must have been built with it (--enable-module-recovery), as the packages of the Linux distributions, Homebrew and Nixpkgs are. Turn the flag off for a library built without it.
@@ -24,13 +25,13 @@ flags:
     default: true
 dependencies:
   - base >=4.9 && <5
-  - base16 >=2.0
-  - bytestring >=0.10.8
-  - entropy >=0.3.8
-  - deepseq >=1.4.2
-  - hashable >=1.2.6
-  - QuickCheck >=2.9.2
-  - string-conversions >=0.4
+  - base16 >=2.0 && <2.1
+  - bytestring >=0.10.8 && <0.13
+  - entropy >=0.3.8 && <0.5
+  - deepseq >=1.4.2 && <1.6
+  - hashable >=1.2.6 && <1.6
+  - QuickCheck >=2.9.2 && <2.18
+  - string-conversions >=0.4 && <0.5
 library:
   source-dirs: src
   c-sources:
