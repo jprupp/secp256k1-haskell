@@ -29,6 +29,10 @@ in which the first two numbers together are the major version.
   `verifySchnorr` of another key and another message, which the false
   vectors of BIP-340 cover; and the signing for a Taproot output key, which
   the seven vectors of BIP-341 cover.
+- A property runs 10 cases instead of the 100 of QuickCheck, set once for
+  the suite in `test/SpecHook.hs`; the edges are examples: the export and
+  import of G and of -G (odd y), compressed and not, and the x-only form of
+  -G. The suite takes a tenth of a second where it took six.
 
 ## [3.1.1] - 2026-12-02
 

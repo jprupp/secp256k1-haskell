@@ -8,6 +8,7 @@ module Crypto.Secp256k1Spec (spec) where
 
 import Control.DeepSeq (deepseq)
 import Control.Exception (evaluate)
+import Control.Monad (forM_)
 import Control.Monad.Par qualified as P
 import Crypto.Secp256k1
 import Crypto.Secp256k1.Fixtures
@@ -387,6 +388,11 @@ publicKeySpec = describe "public keys" $ do
     property $ \(k :: SecKey, compress :: Bool) ->
       let p = derivePubKey k
        in importPubKey (exportPubKey compress p) == Just p
+  it "exports and imports G and -G, compressed and not" $
+    -- -G, the key of n - 1, has an odd y: the prefixes 03 and 04 with it
+    forM_ [keyOne, fromString orderMinusOne] $ \k -> forM_ [True, False] $ \compress -> do
+      let p = derivePubKey k
+      importPubKey (exportPubKey compress p) `shouldBe` Just p
   it "rebuilds a key from its internal bytes" $
     property $
       \(k :: SecKey) -> let p = derivePubKey k in pubKey p.get == Just p
@@ -808,6 +814,10 @@ xOnlySpec = describe "x-only public keys" $ do
   it "imports G from its x coordinate" $
     fmap (bytesToHex . exportPubKey True) (importXOnlyPubKey (hexToBytes (drop 2 genCompressed)))
       `shouldBe` Just genCompressed
+  it "exports -G as G, and imports it as G" $ do
+    let minusG = derivePubKey (fromString orderMinusOne)
+    bytesToHex (exportXOnlyPubKey minusG) `shouldBe` drop 2 genCompressed
+    importXOnlyPubKey (exportXOnlyPubKey minusG) `shouldBe` Just (derivePubKey keyOne)
   it "imports the point with an even y coordinate" $
     property $ \(k :: SecKey) ->
       let x = exportXOnlyPubKey (derivePubKey k)

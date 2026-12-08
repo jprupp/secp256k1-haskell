@@ -91,6 +91,7 @@ test-suite spec
       Crypto.Secp256k1.InternalSpec
       Crypto.Secp256k1.RecoverySpec
       Crypto.Secp256k1Spec
+      SpecHook
       Crypto.Secp256k1
       Crypto.Secp256k1.Internal.Base
       Crypto.Secp256k1.Internal.BaseOps
@@ -118,6 +119,7 @@ test-suite spec
     , entropy >=0.3.8 && <0.5
     , hashable >=1.2.6 && <1.6
     , hspec
+    , hspec-core
     , monad-par
     , mtl
     , string-conversions ==0.4.*
