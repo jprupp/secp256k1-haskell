@@ -387,10 +387,6 @@ publicKeySpec = describe "public keys" $ do
     property $ \(k :: SecKey, compress :: Bool) ->
       let p = derivePubKey k
        in importPubKey (exportPubKey compress p) == Just p
-  it "exports and imports in parallel" $
-    property $ \(ks :: [(SecKey, Bool)]) -> P.runPar $ do
-      results <- mapM (P.spawnP . roundTrip) ks
-      and <$> mapM P.get results
   it "rebuilds a key from its internal bytes" $
     property $
       \(k :: SecKey) -> let p = derivePubKey k in pubKey p.get == Just p
@@ -408,18 +404,14 @@ publicKeySpec = describe "public keys" $ do
     read (quoted genUncompressed) `shouldBe` g
     read (quoted genHybrid) `shouldBe` g
     (fromString genUncompressed :: PubKey) `shouldBe` g
-  it "shows and reads" $
+  it "shows and reads, as text and as a string" $
     property $
-      \(k :: SecKey) -> showRead (derivePubKey k)
+      \(k :: SecKey) -> showReadString (derivePubKey k)
   it "does not read an invalid key" $ do
     (readMaybe (quoted (zero ++ zero)) :: Maybe PubKey) `shouldBe` Nothing
     (readMaybe (quoted ("02" ++ take 62 zero ++ "05")) :: Maybe PubKey) `shouldBe` Nothing
     (readMaybe (quoted (drop 2 genCompressed)) :: Maybe PubKey) `shouldBe` Nothing
     evaluate (fromString (drop 2 genCompressed) :: PubKey) `shouldThrow` anyErrorCall
-  where
-    roundTrip (k, compress) =
-      let p = derivePubKey k
-       in importPubKey (exportPubKey compress p) == Just p
 
 -- * Messages
 
@@ -430,20 +422,15 @@ messageSpec = describe "messages" $ do
     msg (BS.replicate 31 7) `shouldBe` Nothing
     msg (BS.replicate 33 7) `shouldBe` Nothing
     msg "" `shouldBe` Nothing
-  it "shows and reads" $
-    property (showRead :: Msg -> Bool)
-  it "reads from a string, upper or lower case" $
-    property $ \(m :: Msg) ->
-      fromString (bytesToHex m.get) == m
-        && fromString (map toUpperHex (bytesToHex m.get)) == m
+  -- either case of digit: the hex specs of InternalSpec
+  it "shows and reads, as text and as a string" $
+    property (showReadString :: Msg -> Bool)
   it "does not read an invalid message" $ do
     (readMaybe (quoted (drop 1 one)) :: Maybe Msg) `shouldBe` Nothing
     -- A non-ASCII character is not a hex digit even when its low byte is one
     -- (U+FF41, fullwidth 'a').
     (readMaybe (quoted (take 63 allOnes ++ "\xFF41")) :: Maybe Msg) `shouldBe` Nothing
     evaluate (fromString (take 63 allOnes ++ "\xFF41") :: Msg) `shouldThrow` anyErrorCall
-  where
-    toUpperHex c = if c >= 'a' && c <= 'f' then toEnum (fromEnum c - 32) else c
 
 -- * Signing
 
@@ -456,15 +443,14 @@ signingSpec = describe "signing" $ do
   it "produces Bitcoin Core's deterministic signature" $ do
     bytesToHex (exportSig (signMsg coreKey coreMsg)) `shouldBe` coreDer
     bytesToHex (exportSig (signMsgLowR coreKey coreMsg)) `shouldBe` coreDer
-  it "is deterministic" $
-    property $
-      \(m :: Msg, k :: SecKey) -> signMsg k m == signMsg k m
   it "verifies with the matching public key" $
     property $
       \(m :: Msg, k :: SecKey) -> signsAndVerifies (m, k)
-  it "verifies in parallel" $
-    property $ \(xs :: [(Msg, SecKey)]) -> P.runPar $ do
-      results <- mapM (P.spawnP . signsAndVerifies) xs
+  -- The volume is the point: many calls at once on the one shared context
+  -- of the package, where a race would show.
+  it "signs, verifies, exports and imports in parallel" $
+    forAll (vectorOf 64 arbitrary) $ \(xs :: [(Msg, SecKey, Bool)]) -> P.runPar $ do
+      results <- mapM (P.spawnP . inParallel) xs
       and <$> mapM P.get results
   it "produces lower-S signatures" $
     property $
@@ -490,6 +476,12 @@ signingSpec = describe "signing" $ do
   where
     signsAndVerifies (m, k) =
       verifySig (derivePubKey k) (signMsg k m) m
+    inParallel (m, k, compress) =
+      let p = derivePubKey k
+          s = signMsg k m
+       in verifySig p s m
+            && importPubKey (exportPubKey compress p) == Just p
+            && importSig (exportSig s) == Just s
 
 -- * Verification
 
@@ -550,10 +542,6 @@ derSpec = describe "DER signatures" $ do
   it "exports and imports back the same signature" $
     property $ \(m :: Msg, k :: SecKey) ->
       let s = signMsg k m in importSig (exportSig s) == Just s
-  it "exports and imports in parallel" $
-    property $ \(xs :: [(Msg, SecKey)]) -> P.runPar $ do
-      results <- mapM (P.spawnP . roundTrip) xs
-      and <$> mapM P.get results
   it "exports 70 bytes for low r and 71 bytes for high r" $ do
     BS.length (exportSig (signMsg keyOne lowRMsg)) `shouldBe` 70
     BS.length (exportSig (signMsg keyOne highRMsg)) `shouldBe` 71
@@ -582,8 +570,6 @@ derSpec = describe "DER signatures" $ do
     importSig (hexToBytes ("30440220" ++ satoshiR ++ "0220" ++ satoshiS)) `shouldBe` Nothing
     -- Two zero pad bytes on r.
     importSig (hexToBytes ("3046022200" ++ "00" ++ satoshiR ++ "0220" ++ satoshiS)) `shouldBe` Nothing
-  where
-    roundTrip (m, k) = let s = signMsg k m in importSig (exportSig s) == Just s
 
 -- * Compact signatures
 
@@ -626,9 +612,9 @@ compactSpec = describe "compact signatures" $ do
     it "read the compact encoding" $ do
       read (quoted (satoshiR ++ satoshiS)) `shouldBe` signMsg keyOne satoshiMsg
       (fromString (satoshiR ++ satoshiS) :: Sig) `shouldBe` signMsg keyOne satoshiMsg
-    it "show and read" $
+    it "show and read, as text and as a string" $
       property $
-        \(m :: Msg, k :: SecKey) -> showRead (signMsg k m)
+        \(m :: Msg, k :: SecKey) -> showReadString (signMsg k m)
     it "do not read an invalid signature" $ do
       (readMaybe (quoted (zero ++ one)) :: Maybe Sig) `shouldBe` Nothing
       (readMaybe (quoted (order ++ one)) :: Maybe Sig) `shouldBe` Nothing
@@ -645,14 +631,11 @@ tweakSpec = describe "tweaks" $ do
     tweak (hexToBytes order) `shouldBe` Nothing
     tweak (hexToBytes allOnes) `shouldBe` Nothing
     tweak (BS.replicate 31 0) `shouldBe` Nothing
-  it "shows and reads" $
-    property (showRead :: Tweak -> Bool)
+  it "shows and reads, as text and as a string" $
+    property (showReadString :: Tweak -> Bool)
   it "does not read a tweak of n" $ do
     (readMaybe (quoted order) :: Maybe Tweak) `shouldBe` Nothing
     evaluate (fromString order :: Tweak) `shouldThrow` anyErrorCall
-  it "reads from a string" $
-    property $
-      \(t :: Tweak) -> fromString (bytesToHex t.get) == t
   it "adds to a secret key" $
     -- (key + tweak) mod n
     tweakAddSecKey histKey histTweak
@@ -775,24 +758,15 @@ schnorrSpec = describe "Schnorr signatures" $ do
   it "rejects auxiliary randomness that is not 32 bytes" $ do
     signSchnorrWithAux keyOne satoshiMsg (BS.replicate 31 0) `shouldBe` Nothing
     signSchnorrWithAux keyOne satoshiMsg (BS.replicate 33 0) `shouldBe` Nothing
-  it "rejects a signature from another key" $
-    property $ \(m :: Msg, k :: SecKey, k' :: SecKey) ->
-      k /= k' ==> not (verifySchnorr (derivePubKey k') (signSchnorr k m) m)
-  it "rejects a signature over another message" $
-    property $ \(m :: Msg, m' :: Msg, k :: SecKey) ->
-      m /= m' ==> not (verifySchnorr (derivePubKey k) (signSchnorr k m) m')
   it "only accepts 64 bytes as a signature" $ do
     schnorrSig (BS.replicate 64 0) `shouldSatisfy` isJust
     schnorrSig (BS.replicate 63 0) `shouldBe` Nothing
     schnorrSig (BS.replicate 65 0) `shouldBe` Nothing
   it "shows the signature in hex" $
     show (fromString bip340Sig0 :: SchnorrSig) `shouldBe` quoted bip340Sig0
-  it "shows and reads" $
+  it "shows and reads, as text and as a string" $
     property $
-      \(m :: Msg, k :: SecKey) -> showRead (signSchnorr k m)
-  it "reads from a string" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      let s = signSchnorr k m in fromString (bytesToHex s.get) == s
+      \(m :: Msg, k :: SecKey) -> showReadString (signSchnorr k m)
   it "does not read a signature of the wrong length" $ do
     (readMaybe (quoted (replicate 126 '0')) :: Maybe SchnorrSig) `shouldBe` Nothing
     evaluate (fromString (replicate 126 '0') :: SchnorrSig) `shouldThrow` anyErrorCall
@@ -859,11 +833,6 @@ taprootSpec = describe "Taproot tweaks" $ do
     property $ \(k :: SecKey, t :: Tweak) ->
       let p = derivePubKey k
        in tweakAddXOnlyPubKey p t == tweakAddXOnlyPubKey (negatePubKey p) t
-  it "signs for the tweaked output key with the tweaked secret key" $
-    property $ \(m :: Msg, k :: SecKey, t :: Tweak) ->
-      let k' = fromJust (tweakAddXOnlySecKey k t)
-          p' = fromJust (tweakAddXOnlyPubKey (derivePubKey k) t)
-       in verifySchnorr p' (signSchnorr k' m) m
   it "adding zero gives the point with an even y coordinate" $
     property $ \(k :: SecKey) ->
       let p = derivePubKey k

@@ -147,8 +147,6 @@ signingSpec = describe "signing" $ do
     convertRecSig (signRecMsg keyOne highRMsg) `shouldNotBe` signMsgLowR keyOne highRMsg
   it "signs with the r and s of signMsg" $
     property $ \(m :: Msg, k :: SecKey) -> convertRecSig (signRecMsg k m) == signMsg k m
-  it "is deterministic" $
-    property $ \(m :: Msg, k :: SecKey) -> signRecMsg k m == signRecMsg k m
   it "gives a recovery id of 0 or 1" $
     -- The ids 2 and 3 need r below p - n, about one signature in 2^128.
     property $ \(m :: Msg, k :: SecKey) ->
@@ -283,7 +281,7 @@ valueSpec = describe "signature values" $ do
     read (quoted (coreR ++ coreS ++ "01")) `shouldBe` signRecMsg coreKey coreMsg
     (fromString (coreR ++ coreS ++ "01") :: RecSig) `shouldBe` signRecMsg coreKey coreMsg
   it "show and read" $
-    property $ \(m :: Msg, k :: SecKey) -> showRead (signRecMsg k m)
+    property $ \(m :: Msg, k :: SecKey) -> showReadString (signRecMsg k m)
   it "do not read an invalid signature" $ do
     (readMaybe (quoted (coreR ++ coreS)) :: Maybe RecSig) `shouldBe` Nothing
     (readMaybe (quoted (coreR ++ coreS ++ "04")) :: Maybe RecSig) `shouldBe` Nothing

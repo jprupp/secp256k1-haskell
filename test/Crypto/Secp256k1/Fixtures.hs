@@ -10,7 +10,7 @@ import Data.ByteString qualified as BS
 import Data.ByteString.Builder (byteStringHex, toLazyByteString)
 import Data.ByteString.Lazy.Char8 qualified as BLC
 import Data.Maybe (fromJust, fromMaybe)
-import Data.String (fromString)
+import Data.String (IsString, fromString)
 
 -- * Fixtures
 
@@ -122,6 +122,11 @@ bytesToHex = BLC.unpack . toLazyByteString . byteStringHex
 
 showRead :: (Show a, Read a, Eq a) => a -> Bool
 showRead x = read (show x) == x
+
+-- | 'showRead', and 'fromString' of the hex that 'show' quotes: the two
+-- instances of a value whose 'show' is quoted hex, in one property.
+showReadString :: (Show a, Read a, IsString a, Eq a) => a -> Bool
+showReadString x = showRead x && fromString (read (show x)) == x
 
 -- The hex literal, quoted the way 'show' quotes a string.
 quoted :: String -> String

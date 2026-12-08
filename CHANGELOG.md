@@ -16,6 +16,19 @@ in which the first two numbers together are the major version.
   character is refused, and `show` writes lowercase hex between quotes.
   The tests check those edges. A project that builds with Stack no longer
   needs `base16-2.0` in its `extra-deps`.
+- The tests no longer check the same code twice. The tests of the raw
+  bindings that the public functions call went (parse and serialize keys
+  and DER signatures, sign, verify, create a public key, tweak and combine
+  keys): the public tests call those same bindings with the same vectors.
+  The raw tests that stay are those of the bindings no public function
+  calls, cloning a context and checking a secret key, which now checks the
+  keys 0 and n too. The three tests in parallel are one, over 64 values a
+  case, and a value of each type checks its `Read` and its `IsString` in one
+  property. Gone too: "is deterministic" of `signMsg` and `signRecMsg`,
+  which compared a pure function with itself; the rejections by
+  `verifySchnorr` of another key and another message, which the false
+  vectors of BIP-340 cover; and the signing for a Taproot output key, which
+  the seven vectors of BIP-341 cover.
 
 ## [3.1.1] - 2026-12-02
 
