@@ -1,6 +1,4 @@
 resolver: nightly-2026-11-07
-extra-deps:
-  - base16-2.0
 nix:
   packages:
     - secp256k1

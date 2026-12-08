@@ -12,26 +12,46 @@ module Crypto.Secp256k1.Internal.Util where
 
 import Control.Exception (onException)
 import Crypto.Secp256k1.Internal.ForeignTypes (Seed32)
-import Data.Base16.Types (extractBase16)
+import Data.Bits (shiftL, (.|.))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
-import Data.ByteString.Base16 (decodeBase16, encodeBase16, parseBase16)
+import Data.ByteString.Builder (byteStringHex, toLazyByteString)
+import qualified Data.ByteString.Lazy.Char8 as BLC
 import qualified Data.ByteString.Unsafe as BU
 import Data.String.Conversions (ConvertibleStrings, cs)
 import Foreign (Ptr, castPtr, copyBytes, free, mallocBytes)
 import Foreign.C (CSize (..))
 import System.Entropy (getEntropy)
 
--- | Decode hex, or 'Nothing' if the string is not valid hex.
+-- | Decode hex, in lowercase, uppercase or both mixed, or 'Nothing' if the
+-- string has an odd number of digits or any character that is not one of
+-- @0-9@, @a-f@ and @A-F@. The empty string is no bytes. A 'String' is read as
+-- its UTF-8 bytes, so a character that is not ASCII is refused.
+--
+-- This reads the hex of 'Read' and 'Data.String.IsString', a few dozen
+-- digits at a time, so it is short rather than fast: a list of bytes and a
+-- test of each digit. haskoin-core, which depends on this package, has a
+-- fast decoder of its own for hex in bulk. Until 3.1.2 this was base16, which
+-- the Linux distributions do not package; the behaviour is the same.
 decodeHex :: (ConvertibleStrings a ByteString) => a -> Maybe ByteString
-decodeHex str =
-  case parseBase16 $ cs str of
-    Right b16 -> Just $ decodeBase16 b16
-    Left _ -> Nothing
+decodeHex str = BS.pack <$> pairs (BS.unpack (cs str))
+  where
+    pairs (high : low : rest) = do
+      h <- hexDigit high
+      l <- hexDigit low
+      (h `shiftL` 4 .|. l :) <$> pairs rest
+    pairs [_] = Nothing
+    pairs [] = Just []
+    hexDigit w
+      | w >= 0x30 && w <= 0x39 = Just (w - 0x30) -- 0-9
+      | w >= 0x61 && w <= 0x66 = Just (w - 0x61 + 10) -- a-f
+      | w >= 0x41 && w <= 0x46 = Just (w - 0x41 + 10) -- A-F
+      | otherwise = Nothing
 
--- | Show bytes as a quoted hex string.
+-- | Show bytes as a quoted string of lowercase hex, which 'decodeHex' reads
+-- back. The digits are those of the builder of bytestring.
 showsHex :: ByteString -> ShowS
-showsHex = shows . extractBase16 . encodeBase16
+showsHex = shows . BLC.unpack . toLazyByteString . byteStringHex
 
 -- | Pass the bytes of a 'ByteString' to C without copying them. Only for
 -- arguments that the C library reads and never writes: writing would change a

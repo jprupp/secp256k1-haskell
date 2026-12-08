@@ -167,8 +167,7 @@ ship versions that do. With an older library, build this package with the
 
    ```yaml
    extra-deps:
-     - secp256k1-haskell-3.1.1
-     - base16-2.0
+     - secp256k1-haskell-3.1.2
    ```
 
 5. Put the [quick start](#quick-start) program in `src/Main.hs` and run it with

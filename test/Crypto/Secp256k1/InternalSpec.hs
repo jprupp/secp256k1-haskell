@@ -9,14 +9,13 @@ import Crypto.Secp256k1.Internal.BaseOps
 import Crypto.Secp256k1.Internal.ContextOps
 import Crypto.Secp256k1.Internal.ForeignTypes
 import Crypto.Secp256k1.Internal.Util
-import Data.Base16.Types (assertBase16)
 import Data.ByteString
   ( ByteString,
     copy,
     packCStringLen,
     useAsCStringLen,
   )
-import Data.ByteString.Base16 (decodeBase16)
+import Data.Maybe (fromMaybe)
 import Foreign
 import System.Entropy
 import Test.HUnit (Assertion, assertBool, assertEqual)
@@ -113,9 +112,8 @@ ecPubkeyParseTest = do
   assertBool "parsed public key" (isSuccess ret)
   where
     der =
-      decodeBase16 $
-        assertBase16
-          "03dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd44705"
+      hex
+        "03dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd44705"
 
 ecPubKeySerializeTest :: Assertion
 ecPubKeySerializeTest = do
@@ -136,9 +134,8 @@ ecPubKeySerializeTest = do
   assertEqual "public key matches" der dec
   where
     der =
-      decodeBase16 $
-        assertBase16
-          "03dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd44705"
+      hex
+        "03dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd44705"
 
 ecdsaSignatureParseDerTest :: Assertion
 ecdsaSignatureParseDerTest = do
@@ -148,11 +145,10 @@ ecdsaSignatureParseDerTest = do
   assertBool "parsed signature successfully" $ isSuccess ret
   where
     der =
-      decodeBase16 $
-        assertBase16
-          "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
-          \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
-          \45"
+      hex
+        "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
+        \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
+        \45"
 
 parseDer :: Ptr LCtx -> ByteString -> IO ByteString
 parseDer x bs =
@@ -179,11 +175,10 @@ ecdsaSignatureSerializeDerTest = do
   assertEqual "signatures match" der enc
   where
     der =
-      decodeBase16 $
-        assertBase16
-          "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
-          \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
-          \45"
+      hex
+        "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
+        \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
+        \45"
 
 ecdsaVerifyTest :: Assertion
 ecdsaVerifyTest = withCtxPtr verify $ \ctx -> do
@@ -201,20 +196,17 @@ ecdsaVerifyTest = withCtxPtr verify $ \ctx -> do
   assertBool "signature valid" $ isSuccess ret
   where
     der =
-      decodeBase16 $
-        assertBase16
-          "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
-          \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
-          \45"
+      hex
+        "3045022100f502bfa07af43e7ef265618b0d929a7619ee01d6150e37eb6eaaf2c8bd37\
+        \fb2202206f0415ab0e9a977afd78b2c26ef39b3952096d319fd4b101c768ad6c132e30\
+        \45"
     pub =
-      decodeBase16 $
-        assertBase16
-          "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
-          \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
+      hex
+        "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
+        \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
     msg =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
 
 signCtx :: IO (Ptr LCtx)
 signCtx =
@@ -257,13 +249,11 @@ ecdsaSignTest = do
   assertBool "signature matches" (isSuccess ret)
   where
     msg =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
     key =
-      decodeBase16 $
-        assertBase16
-          "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
+      hex
+        "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
 
 ecSecKeyVerifyTest :: Assertion
 ecSecKeyVerifyTest = withSignCtxPtr $ \ctx -> do
@@ -272,9 +262,8 @@ ecSecKeyVerifyTest = withSignCtxPtr $ \ctx -> do
   assertBool "valid secret key" $ isSuccess ret
   where
     key =
-      decodeBase16 $
-        assertBase16
-          "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
+      hex
+        "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
 
 ecPubkeyCreateTest :: Assertion
 ecPubkeyCreateTest = withSignCtxPtr $ \ctx -> do
@@ -292,14 +281,12 @@ ecPubkeyCreateTest = withSignCtxPtr $ \ctx -> do
   assertEqual "public key matches" pub pk
   where
     key =
-      decodeBase16 $
-        assertBase16
-          "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
+      hex
+        "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
     pub =
-      decodeBase16 $
-        assertBase16
-          "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
-          \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
+      hex
+        "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
+        \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
 
 ecSecKeyTweakAddTest :: Assertion
 ecSecKeyTweakAddTest = do
@@ -314,17 +301,14 @@ ecSecKeyTweakAddTest = do
   assertEqual "tweaked keys match" expected tweaked
   where
     key =
-      decodeBase16 $
-        assertBase16
-          "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
+      hex
+        "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
     tweak =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
     expected =
-      decodeBase16 $
-        assertBase16
-          "ec1e3ce1cefa18a671d51125e2b249688d934b0e28f5d1665384d9b02f929059"
+      hex
+        "ec1e3ce1cefa18a671d51125e2b249688d934b0e28f5d1665384d9b02f929059"
 
 ecSecKeyTweakMulTest :: Assertion
 ecSecKeyTweakMulTest = do
@@ -337,17 +321,14 @@ ecSecKeyTweakMulTest = do
   assertEqual "tweaked keys match" expected tweaked
   where
     key =
-      decodeBase16 $
-        assertBase16
-          "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
+      hex
+        "f65255094d7773ed8dd417badc9fc045c1f80fdc5b2d25172b031ce6933e039a"
     tweak =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
     expected =
-      decodeBase16 $
-        assertBase16
-          "a96f5962493acb179f60a86a9785fc7a30e0c39b64c09d24fe064d9aef15e4c0"
+      hex
+        "a96f5962493acb179f60a86a9785fc7a30e0c39b64c09d24fe064d9aef15e4c0"
 
 serializeKey :: Ptr LCtx -> Ptr PubKey64 -> IO ByteString
 serializeKey x p = allocaBytes 72 $ \d -> alloca $ \dl -> do
@@ -379,19 +360,16 @@ ecPubKeyTweakAddTest = do
   assertEqual "tweaked keys match" expected tweaked
   where
     pub =
-      decodeBase16 $
-        assertBase16
-          "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
-          \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
+      hex
+        "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
+        \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
     tweak =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
     expected =
-      decodeBase16 $
-        assertBase16
-          "04441c3982b97576646e0df0c96736063df6b42f2ee566d13b9f6424302d1379e518fd\
-          \c87a14c5435bff7a5db4552042cb4120c6b86a4bbd3d0643f3c14ad01368"
+      hex
+        "04441c3982b97576646e0df0c96736063df6b42f2ee566d13b9f6424302d1379e518fd\
+        \c87a14c5435bff7a5db4552042cb4120c6b86a4bbd3d0643f3c14ad01368"
 
 ecPubKeyTweakMulTest :: Assertion
 ecPubKeyTweakMulTest = do
@@ -407,19 +385,16 @@ ecPubKeyTweakMulTest = do
   assertEqual "tweaked keys match" expected tweaked
   where
     pub =
-      decodeBase16 $
-        assertBase16
-          "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
-          \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
+      hex
+        "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
+        \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
     tweak =
-      decodeBase16 $
-        assertBase16
-          "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
+      hex
+        "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
     expected =
-      decodeBase16 $
-        assertBase16
-          "04f379dc99cdf5c83e433defa267fbb3377d61d6b779c06a0e4ce29ae3ff5353b12ae4\
-          \9c9d07e7368f2ba5a446c203255ce912322991a2d6a9d5d5761c61ed1845"
+      hex
+        "04f379dc99cdf5c83e433defa267fbb3377d61d6b779c06a0e4ce29ae3ff5353b12ae4\
+        \9c9d07e7368f2ba5a446c203255ce912322991a2d6a9d5d5761c61ed1845"
 
 ecPubKeyCombineTest :: Assertion
 ecPubKeyCombineTest = do
@@ -444,22 +419,23 @@ ecPubKeyCombineTest = do
       ret <- ecPubKeyParse x p d dl
       unless (isSuccess ret) $ error "could not parse public key"
     pub1 =
-      decodeBase16 $
-        assertBase16
-          "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
-          \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
+      hex
+        "04dded4203dac96a7e85f2c374a37ce3e9c9a155a72b64b4551b0bfe779dd447051221\
+        \3d5ed790522c042dee8e85c4c0ec5f96800b72bc5940c8bc1c5e11e4fcbf"
     pub2 =
-      decodeBase16 $
-        assertBase16
-          "0487d82042d93447008dfe2af762068a1e53ff394a5bf8f68a045fa642b99ea5d153f5\
-          \77dd2dba6c7ae4cfd7b6622409d7edd2d76dd13a8092cd3af97b77bd2c77"
+      hex
+        "0487d82042d93447008dfe2af762068a1e53ff394a5bf8f68a045fa642b99ea5d153f5\
+        \77dd2dba6c7ae4cfd7b6622409d7edd2d76dd13a8092cd3af97b77bd2c77"
     pub3 =
-      decodeBase16 $
-        assertBase16
-          "049b101edcbe1ee37ff6b2318526a425b629e823d7d8d9154417880595a28000ee3feb\
-          \d908754b8ce4e491aa6fe488b41fb5d4bb3788e33c9ff95a7a9229166d59"
+      hex
+        "049b101edcbe1ee37ff6b2318526a425b629e823d7d8d9154417880595a28000ee3feb\
+        \d908754b8ce4e491aa6fe488b41fb5d4bb3788e33c9ff95a7a9229166d59"
     expected =
-      decodeBase16 $
-        assertBase16
-          "043d9a7ec70011efc23c33a7e62d2ea73cca87797e3b659d93bea6aa871aebde56c3bc\
-          \6134ca82e324b0ab9c0e601a6d2933afe7fb5d9f3aae900f5c5dc6e362c8"
+      hex
+        "043d9a7ec70011efc23c33a7e62d2ea73cca87797e3b659d93bea6aa871aebde56c3bc\
+        \6134ca82e324b0ab9c0e601a6d2933afe7fb5d9f3aae900f5c5dc6e362c8"
+
+-- | Bytes from the hex of a test vector. A vector that is not hex is a
+-- mistake in this file, so it stops the test.
+hex :: ByteString -> ByteString
+hex = fromMaybe (error "InternalSpec: bad hex") . decodeHex

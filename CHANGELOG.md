@@ -5,6 +5,18 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the [Haskell Package Versioning Policy](https://pvp.haskell.org/),
 in which the first two numbers together are the major version.
 
+## [3.1.2] - Unreleased
+
+### Changed
+- No dependency on `base16`, which the Linux distributions do not package.
+  The hex of `Show`, `Read` and `IsString` of keys, signatures, messages,
+  tweaks and ElligatorSwift encodings is read and written by a few lines of
+  this package (`Crypto.Secp256k1.Internal.Util`), with the same behaviour:
+  either case of digit is read, an odd number of digits or any other
+  character is refused, and `show` writes lowercase hex between quotes.
+  The tests check those edges. A project that builds with Stack no longer
+  needs `base16-2.0` in its `extra-deps`.
+
 ## [3.1.1] - 2026-12-02
 
 ### Changed

@@ -5,11 +5,11 @@
 module Crypto.Secp256k1.Fixtures where
 
 import Crypto.Secp256k1
-import Data.Base16.Types (assertBase16, extractBase16)
+import Crypto.Secp256k1.Internal.Util (decodeHex)
 import Data.ByteString qualified as BS
-import Data.ByteString.Base16 (decodeBase16, encodeBase16')
-import Data.ByteString.Char8 qualified as B8
-import Data.Maybe (fromJust)
+import Data.ByteString.Builder (byteStringHex, toLazyByteString)
+import Data.ByteString.Lazy.Char8 qualified as BLC
+import Data.Maybe (fromJust, fromMaybe)
 import Data.String (fromString)
 
 -- * Fixtures
@@ -111,11 +111,14 @@ fieldSize = "fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f"
 
 -- * Helpers
 
+-- | Bytes from the hex of a fixture. A fixture that is not hex is a mistake
+-- in this file, so it stops the test.
 hexToBytes :: String -> BS.ByteString
-hexToBytes = decodeBase16 . assertBase16 . B8.pack
+hexToBytes = fromMaybe (error "Fixtures: bad hex") . decodeHex
 
+-- | Lowercase hex of bytes.
 bytesToHex :: BS.ByteString -> String
-bytesToHex = B8.unpack . extractBase16 . encodeBase16'
+bytesToHex = BLC.unpack . toLazyByteString . byteStringHex
 
 showRead :: (Show a, Read a, Eq a) => a -> Bool
 showRead x = read (show x) == x
