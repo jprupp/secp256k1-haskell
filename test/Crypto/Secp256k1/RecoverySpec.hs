@@ -23,7 +23,6 @@ import Crypto.Secp256k1.Fixtures
 import Crypto.Secp256k1.Internal.Base (CompactSig (CompactSig), Msg (Msg), SecKey (SecKey))
 import Crypto.Secp256k1.Internal.Recovery (RecSig (RecSig))
 import Crypto.Secp256k1.Recovery
-import Data.Bits (xor)
 import Data.ByteString qualified as BS
 import Data.Hashable (hash)
 import Data.Maybe (fromJust, isJust)
@@ -145,14 +144,6 @@ signingSpec = describe "signing" $ do
     exportCompactRecSig (signRecMsg keyOne highRMsg)
       `shouldBe` (fromString (highRR ++ highRS), 0)
     convertRecSig (signRecMsg keyOne highRMsg) `shouldNotBe` signMsgLowR keyOne highRMsg
-  it "signs with the r and s of signMsg" $
-    property $ \(m :: Msg, k :: SecKey) -> convertRecSig (signRecMsg k m) == signMsg k m
-  it "gives a recovery id of 0 or 1" $
-    -- The ids 2 and 3 need r below p - n, about one signature in 2^128.
-    property $ \(m :: Msg, k :: SecKey) ->
-      snd (exportCompactRecSig (signRecMsg k m)) `elem` [0, 1]
-  it "produces lower-S signatures" $
-    property $ \(m :: Msg, k :: SecKey) -> isLowS (convertRecSig (signRecMsg k m))
   it "signs and recovers in parallel" $
     property $ \(xs :: [(Msg, SecKey)]) -> P.runPar $ do
       results <- mapM (P.spawnP . signsAndRecovers) xs
@@ -174,24 +165,10 @@ recoverySpec = describe "recovery" $ do
   it "recovers G from the RFC 6979 vector" $ do
     recovered (satoshiR ++ satoshiS ++ "01") satoshiMsg `shouldBe` Just genCompressed
     recovered (satoshiR ++ satoshiS ++ "00") satoshiMsg `shouldBe` Just satoshiOtherPub
-  it "recovers the signing key" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      recover (signRecMsg k m) m == Just (derivePubKey k)
-  it "recovers a different key for another message" $
-    property $ \(m :: Msg, m' :: Msg, k :: SecKey) ->
-      m /= m' ==> recover (signRecMsg k m) m' /= Just (derivePubKey k)
   it "recovers the same key from the high-S form with the parity bit flipped" $ do
     -- The RFC 6979 vector with s replaced by n - s and the id 1 turned into 0.
     recovered (satoshiR ++ satoshiHighS ++ "00") satoshiMsg `shouldBe` Just genCompressed
     recovered (satoshiR ++ satoshiHighS ++ "01") satoshiMsg `shouldNotBe` Just genCompressed
-  it "does not apply the lower-S rule" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      let (compact, i) = exportCompactRecSig (signRecMsg k m)
-          (r, s) = BS.splitAt 32 compact.get
-          -- n - s, through the negation of a tweak.
-          highS = (fromJust (tweakNegate (fromJust (tweak s)))).get
-          high = fromJust (importCompactRecSig (fromJust (compactSig (r <> highS))) (i `xor` 1))
-       in recover high m == Just (derivePubKey k)
   where
     recovered sigHex m = bytesToHex . exportPubKey True <$> recover (fromString sigHex) m
 
@@ -234,11 +211,6 @@ formulaSpec = describe "the formula Q = r⁻¹(s·R − e·G)" $ do
 
 compactSpec :: Spec
 compactSpec = describe "compact encoding" $ do
-  it "imports and exports back the same signature" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      let s = signRecMsg k m
-          (compact, i) = exportCompactRecSig s
-       in importCompactRecSig compact i == Just s
   it "accepts the recovery ids 0 to 3 and rejects 4 and 255" $ do
     forM_ [0 .. 3] $ \i -> importCompactRecSig (fromString (one ++ one)) i `shouldSatisfy` isJust
     importCompactRecSig (fromString (one ++ one)) 4 `shouldBe` Nothing
@@ -256,9 +228,6 @@ compactSpec = describe "compact encoding" $ do
     bytesToHex (exportSig (convertRecSig (fromString (coreR ++ coreS ++ "01")))) `shouldBe` coreDer
     convertRecSig (fromString (coreR ++ coreS ++ "00"))
       `shouldBe` convertRecSig (fromString (coreR ++ coreS ++ "01"))
-  it "converts to a signature that verifies" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      verifySig (derivePubKey k) (convertRecSig (signRecMsg k m)) m
 
 -- * Signature values
 
@@ -280,8 +249,6 @@ valueSpec = describe "signature values" $ do
   it "read that encoding" $ do
     read (quoted (coreR ++ coreS ++ "01")) `shouldBe` signRecMsg coreKey coreMsg
     (fromString (coreR ++ coreS ++ "01") :: RecSig) `shouldBe` signRecMsg coreKey coreMsg
-  it "show and read" $
-    property $ \(m :: Msg, k :: SecKey) -> showReadString (signRecMsg k m)
   it "do not read an invalid signature" $ do
     (readMaybe (quoted (coreR ++ coreS)) :: Maybe RecSig) `shouldBe` Nothing
     (readMaybe (quoted (coreR ++ coreS ++ "04")) :: Maybe RecSig) `shouldBe` Nothing

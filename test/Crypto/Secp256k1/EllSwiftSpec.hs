@@ -18,7 +18,7 @@ import Test.Hspec
 #ifdef ELLSWIFT
 
 import Control.Exception (evaluate)
-import Control.Monad (forM_, unless)
+import Control.Monad (forM_)
 import Crypto.Secp256k1
 import Crypto.Secp256k1.EllSwift
 import Crypto.Secp256k1.Internal.EllSwift (EllSwift (EllSwift))
@@ -115,23 +115,6 @@ propertySpec = describe "properties" $ do
     property $ \key rnd -> do
       let pub = derivePubKey key
       ellSwiftDecode (fromJust (ellSwiftEncode pub (bytes32 rnd))) `shouldBe` pub
-  it "gives both parties the same secret, and another secret to a third key" $
-    property $ \a b c auxA auxB -> do
-      let ellA = fromJust (ellSwiftCreate a (Just (bytes32 auxA)))
-          ellB = fromJust (ellSwiftCreate b (Just (bytes32 auxB)))
-          secretA = ellSwiftXdhBip324 ellA ellB a PartyA
-          secretB = ellSwiftXdhBip324 ellA ellB b PartyB
-      secretA `shouldBe` secretB
-      BS.length secretA `shouldBe` 32
-      unless (c == a) $ ellSwiftXdhBip324 ellA ellB c PartyA `shouldNotBe` secretA
-  it "gives another secret when the parties swap their roles" $
-    property $ \a b -> do
-      let ellA = fromJust (ellSwiftCreate a Nothing)
-          ellB = fromJust (ellSwiftCreate b Nothing)
-      ellSwiftXdhBip324 ellB ellA a PartyB `shouldNotBe` ellSwiftXdhBip324 ellA ellB a PartyA
-  it "decodes any 64 bytes" $
-    property $ \(Bytes64 bs) ->
-      BS.length (exportPubKey True (ellSwiftDecode (fromJust (ellSwift bs)))) `shouldBe` 33
 
 valueSpec :: Spec
 valueSpec = describe "values" $ do

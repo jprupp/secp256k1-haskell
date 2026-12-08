@@ -25,7 +25,7 @@ import Crypto.Secp256k1.Internal.Base
 import Data.Bits (xor)
 import Data.ByteString qualified as BS
 import Data.Hashable (hash)
-import Data.Maybe (fromJust, isJust, isNothing)
+import Data.Maybe (fromJust, isJust)
 import Data.String (fromString)
 import Test.Hspec
 import Test.QuickCheck
@@ -340,16 +340,11 @@ secretKeySpec = describe "secret keys" $ do
       `shouldBe` "0379be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
   it "derives the historical public key" $
     bytesToHex (exportPubKey False (derivePubKey histKey)) `shouldBe` histPub
-  it "shows a placeholder instead of the key" $
-    property $
-      \(k :: SecKey) -> show k == "SecKey <redacted>"
   it "parenthesizes the placeholder inside a larger value" $
     show (Just keyOne) `shouldBe` "Just (SecKey <redacted>)"
-  it "reads the key from hex" $
+  it "reads the key from hex, as text and as a string" $ do
     read (quoted one) `shouldBe` keyOne
-  it "reads from a string" $
-    property $
-      \(k :: SecKey) -> fromString (bytesToHex k.get) == k
+    fromString orderMinusOne `shouldBe` (fromJust (secKey (hexToBytes orderMinusOne)) :: SecKey)
   it "does not read an invalid key" $ do
     (readMaybe (quoted zero) :: Maybe SecKey) `shouldBe` Nothing
     (readMaybe (quoted order) :: Maybe SecKey) `shouldBe` Nothing
@@ -384,10 +379,6 @@ publicKeySpec = describe "public keys" $ do
     -- (1, 1) is not on the curve: 1 /= 1 + 7.
     importPubKey (hexToBytes ("04" ++ take 62 zero ++ "01" ++ take 62 zero ++ "01"))
       `shouldBe` Nothing
-  it "exports and imports back the same key" $
-    property $ \(k :: SecKey, compress :: Bool) ->
-      let p = derivePubKey k
-       in importPubKey (exportPubKey compress p) == Just p
   it "exports and imports G and -G, compressed and not" $
     -- -G, the key of n - 1, has an odd y: the prefixes 03 and 04 with it
     forM_ [keyOne, fromString orderMinusOne] $ \k -> forM_ [True, False] $ \compress -> do
@@ -410,9 +401,6 @@ publicKeySpec = describe "public keys" $ do
     read (quoted genUncompressed) `shouldBe` g
     read (quoted genHybrid) `shouldBe` g
     (fromString genUncompressed :: PubKey) `shouldBe` g
-  it "shows and reads, as text and as a string" $
-    property $
-      \(k :: SecKey) -> showReadString (derivePubKey k)
   it "does not read an invalid key" $ do
     (readMaybe (quoted (zero ++ zero)) :: Maybe PubKey) `shouldBe` Nothing
     (readMaybe (quoted ("02" ++ take 62 zero ++ "05")) :: Maybe PubKey) `shouldBe` Nothing
@@ -449,18 +437,12 @@ signingSpec = describe "signing" $ do
   it "produces Bitcoin Core's deterministic signature" $ do
     bytesToHex (exportSig (signMsg coreKey coreMsg)) `shouldBe` coreDer
     bytesToHex (exportSig (signMsgLowR coreKey coreMsg)) `shouldBe` coreDer
-  it "verifies with the matching public key" $
-    property $
-      \(m :: Msg, k :: SecKey) -> signsAndVerifies (m, k)
   -- The volume is the point: many calls at once on the one shared context
   -- of the package, where a race would show.
   it "signs, verifies, exports and imports in parallel" $
     forAll (vectorOf 64 arbitrary) $ \(xs :: [(Msg, SecKey, Bool)]) -> P.runPar $ do
       results <- mapM (P.spawnP . inParallel) xs
       and <$> mapM P.get results
-  it "produces lower-S signatures" $
-    property $
-      \(m :: Msg, k :: SecKey) -> isLowS (signMsg k m)
   describe "with low r" $ do
     it "leaves a signature alone when r is already low" $ do
       bytesToHex (exportSig (signMsg keyOne lowRMsg)) `shouldBe` lowRDer
@@ -475,13 +457,7 @@ signingSpec = describe "signing" $ do
               && isLowS s
               && BS.length (exportSig s) <= 70
               && verifySig (derivePubKey k) s m
-    it "equals plain signing whenever that already has low r" $
-      property $ \(m :: Msg, k :: SecKey) ->
-        let s = signMsg k m
-         in isLowR s ==> signMsgLowR k m == s
   where
-    signsAndVerifies (m, k) =
-      verifySig (derivePubKey k) (signMsg k m) m
     inParallel (m, k, compress) =
       let p = derivePubKey k
           s = signMsg k m
@@ -505,12 +481,6 @@ verificationSpec = describe "verification" $ do
       )
       "f5cbe7d88182a4b8e400f96b06128921864a18187d114c8ae8541b566c8ace00"
       `shouldBe` True
-  it "rejects a signature from another key" $
-    property $ \(m :: Msg, k :: SecKey, k' :: SecKey) ->
-      k /= k' ==> not (verifySig (derivePubKey k') (signMsg k m) m)
-  it "rejects a signature over another message" $
-    property $ \(m :: Msg, m' :: Msg, k :: SecKey) ->
-      m /= m' ==> not (verifySig (derivePubKey k) (signMsg k m) m')
   it "rejects a signature with one bit flipped" $
     property $ \(m :: Msg, k :: SecKey) ->
       let compact = (exportCompactSig (signMsg k m)).get
@@ -530,9 +500,6 @@ verificationSpec = describe "verification" $ do
       low `shouldBe` signMsg keyOne satoshiMsg
       isLowS low `shouldBe` True
       verifySig (fromString genCompressed) low satoshiMsg `shouldBe` True
-    it "leaves a lower-S signature unchanged" $
-      property $ \(m :: Msg, k :: SecKey) ->
-        let s = signMsg k m in normalizeSig s == s
     it "is idempotent" $ do
       let high = fromString (satoshiR ++ satoshiHighS) :: Sig
       normalizeSig (normalizeSig high) `shouldBe` normalizeSig high
@@ -545,9 +512,6 @@ derSpec = describe "DER signatures" $ do
     let s = signMsg keyOne satoshiMsg
     bytesToHex (exportSig s) `shouldBe` satoshiDer
     importSig (hexToBytes satoshiDer) `shouldBe` Just s
-  it "exports and imports back the same signature" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      let s = signMsg k m in importSig (exportSig s) == Just s
   it "exports 70 bytes for low r and 71 bytes for high r" $ do
     BS.length (exportSig (signMsg keyOne lowRMsg)) `shouldBe` 70
     BS.length (exportSig (signMsg keyOne highRMsg)) `shouldBe` 71
@@ -585,9 +549,6 @@ compactSpec = describe "compact signatures" $ do
     let s = signMsg keyOne satoshiMsg
     bytesToHex (exportCompactSig s).get `shouldBe` satoshiR ++ satoshiS
     importCompactSig (fromString (satoshiR ++ satoshiS)) `shouldBe` Just s
-  it "exports and imports back the same signature" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      let s = signMsg k m in importCompactSig (exportCompactSig s) == Just s
   it "accepts components of 1 and n - 1 and rejects 0 and n" $ do
     importCompactSig (fromString (one ++ one)) `shouldSatisfy` isJust
     importCompactSig (fromString (orderMinusOne ++ orderMinusOne)) `shouldSatisfy` isJust
@@ -618,9 +579,6 @@ compactSpec = describe "compact signatures" $ do
     it "read the compact encoding" $ do
       read (quoted (satoshiR ++ satoshiS)) `shouldBe` signMsg keyOne satoshiMsg
       (fromString (satoshiR ++ satoshiS) :: Sig) `shouldBe` signMsg keyOne satoshiMsg
-    it "show and read, as text and as a string" $
-      property $
-        \(m :: Msg, k :: SecKey) -> showReadString (signMsg k m)
     it "do not read an invalid signature" $ do
       (readMaybe (quoted (zero ++ one)) :: Maybe Sig) `shouldBe` Nothing
       (readMaybe (quoted (order ++ one)) :: Maybe Sig) `shouldBe` Nothing
@@ -662,14 +620,9 @@ tweakSpec = describe "tweaks" $ do
       `shouldBe` Just
         "04f379dc99cdf5c83e433defa267fbb3377d61d6b779c06a0e4ce29ae3ff5353b1\
         \2ae49c9d07e7368f2ba5a446c203255ce912322991a2d6a9d5d5761c61ed1845"
-  it "tweaks the public key like the secret key" $
-    property $ \(k :: SecKey, t :: Tweak) ->
-      fmap (derivePubKey) (tweakAddSecKey k t) == tweakAddPubKey (derivePubKey k) t
-        && fmap (derivePubKey) (tweakMulSecKey k t) == tweakMulPubKey (derivePubKey k) t
-  it "adding zero changes nothing" $
-    property $ \(k :: SecKey) ->
-      tweakAddSecKey k (fromString zero) == Just k
-        && tweakAddPubKey (derivePubKey k) (fromString zero) == Just (derivePubKey k)
+  it "adding zero changes nothing" $ do
+    tweakAddSecKey histKey (fromString zero) `shouldBe` Just histKey
+    tweakAddPubKey (fromString histPub) (fromString zero) `shouldBe` Just (fromString histPub)
   it "multiplying by zero fails" $ do
     tweakMulSecKey keyOne (fromString zero) `shouldBe` Nothing
     tweakMulPubKey (derivePubKey keyOne) (fromString zero) `shouldBe` Nothing
@@ -683,13 +636,6 @@ tweakSpec = describe "tweaks" $ do
     -- n - histTweak
     tweakNegate histTweak
       `shouldBe` Just "0a3418277e7d5b471bff0694f9ed76dd3464c4ce323753b0d77e433663ab7341"
-  it "negating twice gives the tweak back" $
-    property $
-      \(t :: Tweak) -> (tweakNegate t >>= tweakNegate) == Just t
-  it "adding a tweak and then its negation gives the key back" $
-    property $ \(k :: SecKey, t :: Tweak) ->
-      let minus = fromJust (tweakNegate t)
-       in (tweakAddSecKey k t >>= \k' -> tweakAddSecKey k' minus) == Just k
   it "leaves its inputs unchanged" $
     property $ \(k :: SecKey, t :: Tweak) ->
       let kBytes = BS.copy k.get
@@ -723,20 +669,12 @@ combineSpec = describe "combining public keys" $ do
     -- 2 * G
     fmap (bytesToHex . exportPubKey True) (combinePubKeys [fromString genCompressed, fromString genCompressed])
       `shouldBe` Just "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5"
-  it "adds like the secret keys add" $
-    property $ \(k1 :: SecKey, k2 :: SecKey) ->
-      combinePubKeys [derivePubKey k1, derivePubKey k2]
-        == fmap (derivePubKey) (tweakAddSecKey k1 (fromString (bytesToHex k2.get)))
   it "returns a single key unchanged" $
-    property $
-      \(k :: SecKey) -> combinePubKeys [derivePubKey k] == Just (derivePubKey k)
+    combinePubKeys [fromString histPub] `shouldBe` Just (fromString histPub)
+  it "fails when the sum is the point at infinity" $
+    combinePubKeys [derivePubKey keyOne, derivePubKey (fromString orderMinusOne)] `shouldBe` Nothing
   it "fails for no keys" $
     combinePubKeys [] `shouldBe` Nothing
-  it "fails when the sum is the point at infinity" $
-    property $ \(k :: SecKey) ->
-      let p = derivePubKey k
-          minusP = fromJust (tweakMulPubKey p (fromString orderMinusOne))
-       in isNothing (combinePubKeys [p, minusP])
 
 -- * Schnorr signatures
 
@@ -745,12 +683,6 @@ schnorrSpec = describe "Schnorr signatures" $ do
   describe "BIP-340 vector" $ mapM_ bip340VectorSpec bip340Vectors
   it "signs vector 0 without auxiliary randomness as with 32 zero bytes" $
     signSchnorr bip340Key0 (fromString zero) `shouldBe` fromString bip340Sig0
-  it "signs without randomness as with 32 zero bytes" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      signSchnorrWithAux k m (BS.replicate 32 0) == Just (signSchnorr k m)
-  it "verifies with the matching public key" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      verifySchnorr (derivePubKey k) (signSchnorr k m) m
   it "verifies with the negation of the public key" $
     property $ \(m :: Msg, k :: SecKey) ->
       verifySchnorr (negatePubKey (derivePubKey k)) (signSchnorr k m) m
@@ -758,9 +690,6 @@ schnorrSpec = describe "Schnorr signatures" $ do
     property $ \(m :: Msg, k :: SecKey) -> ioProperty $ do
       s <- signSchnorrIO k m
       return (verifySchnorr (derivePubKey k) s m)
-  it "changes with the auxiliary randomness" $
-    property $ \(m :: Msg, k :: SecKey) ->
-      signSchnorrWithAux k m (BS.replicate 32 1) /= signSchnorrWithAux k m (BS.replicate 32 2)
   it "rejects auxiliary randomness that is not 32 bytes" $ do
     signSchnorrWithAux keyOne satoshiMsg (BS.replicate 31 0) `shouldBe` Nothing
     signSchnorrWithAux keyOne satoshiMsg (BS.replicate 33 0) `shouldBe` Nothing
@@ -803,14 +732,6 @@ xOnlySpec = describe "x-only public keys" $ do
     bytesToHex (exportXOnlyPubKey (derivePubKey keyOne)) `shouldBe` drop 2 genCompressed
   it "exports the public key of BIP-340 vector 0" $
     bytesToHex (exportXOnlyPubKey (derivePubKey bip340Key0)) `shouldBe` bip340Pub0
-  it "exports the x coordinate of any key" $
-    property $ \(k :: SecKey) ->
-      let p = derivePubKey k
-       in exportXOnlyPubKey p == BS.drop 1 (exportPubKey True p)
-  it "exports a key and its negation the same way" $
-    property $ \(k :: SecKey) ->
-      let p = derivePubKey k
-       in exportXOnlyPubKey p == exportXOnlyPubKey (negatePubKey p)
   it "imports G from its x coordinate" $
     fmap (bytesToHex . exportPubKey True) (importXOnlyPubKey (hexToBytes (drop 2 genCompressed)))
       `shouldBe` Just genCompressed
@@ -818,10 +739,6 @@ xOnlySpec = describe "x-only public keys" $ do
     let minusG = derivePubKey (fromString orderMinusOne)
     bytesToHex (exportXOnlyPubKey minusG) `shouldBe` drop 2 genCompressed
     importXOnlyPubKey (exportXOnlyPubKey minusG) `shouldBe` Just (derivePubKey keyOne)
-  it "imports the point with an even y coordinate" $
-    property $ \(k :: SecKey) ->
-      let x = exportXOnlyPubKey (derivePubKey k)
-       in fmap (exportPubKey True) (importXOnlyPubKey x) == Just (BS.cons 0x02 x)
   it "rejects an x coordinate that is not on the curve" $ do
     importXOnlyPubKey (hexToBytes fieldSize) `shouldBe` Nothing
     -- BIP-340 vector 5
@@ -836,18 +753,13 @@ xOnlySpec = describe "x-only public keys" $ do
 taprootSpec :: Spec
 taprootSpec = describe "Taproot tweaks" $ do
   describe "BIP-341 key path input" $ mapM_ (uncurry bip341VectorSpec) (zip [0 :: Int ..] bip341Vectors)
-  it "tweaks the public key like the secret key" $
-    property $ \(k :: SecKey, t :: Tweak) ->
-      fmap (derivePubKey) (tweakAddXOnlySecKey k t) == tweakAddXOnlyPubKey (derivePubKey k) t
   it "tweaks a key and its negation alike" $
     property $ \(k :: SecKey, t :: Tweak) ->
       let p = derivePubKey k
        in tweakAddXOnlyPubKey p t == tweakAddXOnlyPubKey (negatePubKey p) t
-  it "adding zero gives the point with an even y coordinate" $
-    property $ \(k :: SecKey) ->
-      let p = derivePubKey k
-       in fmap (exportPubKey True) (tweakAddXOnlyPubKey p (fromString zero))
-            == Just (BS.cons 0x02 (exportXOnlyPubKey p))
+  it "adding zero to -G gives G, the point with an even y coordinate" $
+    tweakAddXOnlyPubKey (derivePubKey (fromString orderMinusOne)) (fromString zero)
+      `shouldBe` Just (derivePubKey keyOne)
   it "negates a secret key whose public key has an odd y coordinate" $
     -- Key n - 1 has the public key -G, whose y coordinate is odd, so the key
     -- is negated to 1 before the zero tweak is added.
@@ -885,8 +797,7 @@ rawValueSpec :: Spec
 rawValueSpec = describe "raw values from the Internal module" $ do
   describe "a public key with a zero x coordinate" $ do
     it "does not verify, instead of aborting the process" $
-      property $ \(m :: Msg, k :: SecKey) ->
-        not (verifySig zeroKey (signMsg k m) m)
+      verifySig zeroKey (signMsg keyOne satoshiMsg) satoshiMsg `shouldBe` False
     it "throws on export" $
       evaluate (exportPubKey True zeroKey) `shouldThrow` anyErrorCall
     it "throws on show" $

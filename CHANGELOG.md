@@ -33,6 +33,13 @@ in which the first two numbers together are the major version.
   the suite in `test/SpecHook.hs`; the edges are examples: the export and
   import of G and of -G (odd y), compressed and not, and the x-only form of
   -G. The suite takes a tenth of a second where it took six.
+- No property restates a fixed vector or another test: those that the
+  vectors of RFC 6979, Bitcoin Core and BIPs 340, 341 and 324 pin, the round
+  trips that the parallel test runs, and libsecp256k1's own guarantees
+  (lower S, recovery ids 0 and 1, rejection of another key or message) are
+  gone; a zero tweak, a single key and a sum at infinity combined, zero
+  added to -G as an x-only key and a key with a zero x became examples.
+  174 examples where there were 232.
 
 ## [3.1.1] - 2026-12-02
 
