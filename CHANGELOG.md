@@ -7,6 +7,11 @@ in which the first two numbers together are the major version.
 
 ## [3.1.2] - Unreleased
 
+### Added
+
+- `flake.nix`, for the tests and the documentation with Nix: the outputs
+  `dev-tests`, `release-tests` and `docs` that `haskell-dev --nix` builds.
+
 ### Changed
 - No dependency on `base16`, which the Linux distributions do not package.
   The hex of `Show`, `Read` and `IsString` of keys, signatures, messages,

@@ -483,6 +483,16 @@ stack test                         # run the tests
 stack haddock --no-haddock-deps    # build the API documentation
 ```
 
+**With Nix.** `haskell-dev test --nix` and `haskell-dev docs --nix`
+([jprupp/tools](https://github.com/jprupp/tools)) build the outputs
+`dev-tests` (`release-tests` with `--release`) and `docs` of `flake.nix`
+with `nix build`, then run the tests from the checkout and check the
+pages. The flake takes GHC and the libraries from the
+nixpkgs of haskoin-store's flake. Nix builds only the files that git
+knows: `git add -N` a new module first. The project's binary cache,
+which `flake.nix` names, serves only a machine that trusts it
+(haskoin-store's `docs/nix.md`, "The binary cache for development").
+
 `package.yaml` is the source of the package description. Change it rather than
 `secp256k1-haskell.cabal`, which [hpack](https://github.com/sol/hpack)
 generates.
