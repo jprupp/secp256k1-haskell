@@ -73,7 +73,7 @@ foreign import ccall safe "secp256k1.h &secp256k1_context_destroy"
   contextDestroyFunPtr :: FunPtr (Ptr LCtx -> IO ())
 
 -- | Pointer to @secp256k1_haskell_illegal_callback@ (see
--- @cbits/illegal_callback.c@), a callback that does nothing. Set as the
+-- @cbits\/illegal_callback.c@), a callback that does nothing. Set as the
 -- illegal-argument callback of a context, it makes a C function that is given
 -- an invalid argument return 0 instead of aborting the process.
 foreign import ccall safe "&secp256k1_haskell_illegal_callback"

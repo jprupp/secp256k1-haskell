@@ -29,7 +29,7 @@
 --   against it would put a lock around every operation.
 --
 -- * __Never aborts.__ The illegal-argument callback is replaced with one that
---   does nothing (see @cbits/illegal_callback.c@), so an invalid argument
+--   does nothing (see @cbits\/illegal_callback.c@), so an invalid argument
 --   makes a C function return 0 instead of aborting the process. Two rules
 --   follow for every binding that uses the context. The return value of the C
 --   function must always be checked, because after a failed check its outputs

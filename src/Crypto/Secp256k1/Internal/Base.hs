@@ -475,7 +475,7 @@ normalizeSig (Sig sig_bs) =
       -- in both cases.
       Sig <$> fillOutput 64 (\sig_out -> () <$ ecdsaSignatureNormalize globalContext sig_out sig_in)
 
--- | True when the s component is not greater than n/2. This is the form that
+-- | True when the s component is not greater than n\/2. This is the form that
 -- 'signMsg' produces and the only form that 'verifySig' accepts.
 isLowS :: Sig -> Bool
 isLowS (Sig sig_bs) =

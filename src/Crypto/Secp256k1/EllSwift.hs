@@ -45,7 +45,7 @@
 -- == Values
 --
 -- t'EllSwift' holds the 64 bytes of an encoding, which are standard and
--- portable, unlike the @get@ field of a 'Crypto.Secp256k1.PubKey'. Any 64
+-- portable, unlike the @get@ field of a @PubKey@ of "Crypto.Secp256k1". Any 64
 -- bytes are valid, so 'ellSwift' only checks the length. The raw constructor
 -- is in "Crypto.Secp256k1.Internal.EllSwift", which has no API stability
 -- guarantee.
