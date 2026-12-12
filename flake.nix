@@ -34,10 +34,10 @@
               # Haskell binding of that name: name the C library
               c = { secp256k1 = pkgs.secp256k1; };
             in {
-              # Tests off: they run outside Nix (haskell-dev). The source
-              # is only what the build reads, so that a change of the
-              # README builds nothing.
-              secp256k1-haskell = hl.dontCheck (final.callCabal2nix "secp256k1-haskell" librarySource c);
+              # Nix runs the tests of the package in its build (doCheck, the
+              # default of nixpkgs). The source is only what the build and the
+              # tests read, so that a change of the README builds nothing.
+              secp256k1-haskell = final.callCabal2nix "secp256k1-haskell" testSource c;
             };
           librarySource = lib.fileset.toSource {
             root = ./.;
@@ -75,8 +75,11 @@
             default = hs.secp256k1-haskell;
             inherit (dev) dev-tests release-tests docs;
           };
+          # `nix flake check` builds the package, so it runs the tests
+          checks.default = hs.secp256k1-haskell;
         });
     in {
       packages = lib.mapAttrs (_: s: s.packages) perSystem;
+      checks = lib.mapAttrs (_: s: s.checks) perSystem;
     };
 }

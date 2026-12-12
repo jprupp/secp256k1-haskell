@@ -1,0 +1,5 @@
+# What sets secp256k1-haskell apart for haskell-dev, the development loop of
+# https://github.com/jprupp/tools: `haskell-dev build`, `test` and `docs`.
+
+# The builder of haskell-dev here: Nix. `--stack` on the command line overrides it.
+builder = "nix"
