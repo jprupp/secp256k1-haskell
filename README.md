@@ -5,185 +5,62 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/secp256k1-haskell/blob/master/LICENSE)
 
 Haskell bindings to [libsecp256k1](https://github.com/bitcoin-core/secp256k1),
-the library that Bitcoin Core uses for elliptic curve cryptography on the
-secp256k1 curve. It covers ECDSA signatures, BIP-340 Schnorr signatures,
-BIP-341 Taproot tweaks, key tweaking for BIP-32 derivation, and ECDSA public
-key recovery for Bitcoin signed messages.
+the C library Bitcoin Core uses for its elliptic curve cryptography. Use it to
+sign and verify with ECDSA and BIP-340 Schnorr, tweak keys (BIP-32, BIP-341
+Taproot), recover public keys from Bitcoin signed messages, and run the
+ElligatorSwift key exchange of BIP 324.
 
-- [API documentation](https://hackage.haskell.org/package/secp256k1-haskell)
-- [Changelog](https://github.com/jprupp/secp256k1-haskell/blob/master/CHANGELOG.md)
-- [Report a bug](https://github.com/jprupp/secp256k1-haskell/issues)
+It is the cryptographic base of [haskoin-core](https://github.com/jprupp/haskoin-core).
+It does no hashing, address encoding or key derivation paths: those belong in
+higher-level libraries. Links: [API documentation](https://hackage.haskell.org/package/secp256k1-haskell),
+[changelog](https://github.com/jprupp/secp256k1-haskell/blob/master/CHANGELOG.md),
+[issues](https://github.com/jprupp/secp256k1-haskell/issues).
 
-## Contents
-
-- [Why secp256k1-haskell](#why-secp256k1-haskell)
-- [Design principles](#design-principles)
-- [Features](#features)
-- [Installation](#installation)
+- [Install](#install)
 - [Quick start](#quick-start)
-- [Tutorial: sign, verify and serialize](#tutorial-sign-verify-and-serialize)
-- [Concepts](#concepts)
-- [Usage guide](#usage-guide)
+- [Using it](#using-it)
+- [Design](#design)
 - [Differences from Bitcoin Core](#differences-from-bitcoin-core)
-- [Module overview](#module-overview)
 - [Security notes](#security-notes)
-- [Building and testing](#building-and-testing)
+- [Modules](#modules)
 - [Development](#development)
-- [Related projects](#related-projects)
-- [License](#license)
 
-## Why secp256k1-haskell
+## Install
 
-Elliptic curve cryptography is easy to write and very hard to get right. A
-signing routine whose running time depends on the secret key leaks it through
-timing. A nonce that repeats once reveals the key outright. An edge case in
-point arithmetic accepts a forged signature. These are not theoretical: each has
-cost real users real money.
-
-libsecp256k1 is the answer the Bitcoin community converged on. It is
-constant-time wherever secrets are involved, blinds secret key operations
-against side channels, is tested exhaustively, and has been reviewed for over a
-decade. It is what Bitcoin Core runs.
-
-This package lets a Haskell program use that library instead of reimplementing
-it, and wraps it in types that make the usual mistakes hard to make. It is the
-cryptographic foundation of [haskoin-core](https://github.com/jprupp/haskoin-core)
-and, through it, of the rest of the Haskoin libraries.
-
-## Design principles
-
-- **Valid by construction.** Every key, signature, hash and tweak goes through
-  a smart constructor or an import function that checks it. A `PubKey` is
-  always a point on the curve; a `Sig` always has both components in range.
-  Invalid input is refused where it enters the program, not deep inside a
-  computation.
-- **Never abort the process.** By default libsecp256k1 calls `abort()` on an
-  illegal argument, which kills the whole Haskell program and cannot be caught.
-  The context of this package installs a callback that makes the C function
-  fail instead, so a bad argument becomes `Nothing`, `False` or an exception.
-- **No context to carry.** libsecp256k1 wants a context object in every call.
-  The package keeps one for the whole process, randomized once and never
-  modified again, and passes it itself. No function takes a context. See
-  [Contexts](#contexts).
-- **Pure where the mathematics is pure.** Signing with deterministic nonces,
-  verifying, deriving and tweaking keys are pure functions. Only operations
-  that need fresh randomness run in `IO`.
-- **Standard encodings at the edges.** `Show`, `Read` and `IsString` use SEC1,
-  compact or plain hex, never libsecp256k1's internal memory layout, which
-  differs between platforms and library versions.
-- **Explicit about Bitcoin Core.** Where Bitcoin Core goes beyond the
-  standards, such as grinding signatures to a low R value or accepting high-S
-  signatures from old blocks, this package offers the behaviour as a separate,
-  documented function instead of silently picking one.
-- **Thin.** Hashing, address encoding, BIP-32 paths and transaction formats
-  belong in higher-level libraries such as haskoin-core.
-
-## Features
-
-| Area                 | What you get                                                                                   |
-| -------------------- | ---------------------------------------------------------------------------------------------- |
-| ECDSA                | Deterministic RFC 6979 signing, Bitcoin Core's low-R grinding, verification, lower-S normalization |
-| Encodings            | SEC1 public keys (33 or 65 bytes), DER and compact signatures, hex `Show`/`Read`/`IsString`    |
-| Schnorr (BIP-340)    | Signing (deterministic, with given or fresh auxiliary randomness), verification, x-only keys    |
-| Taproot (BIP-341)    | Tweaking an x-only public key and its secret key                                               |
-| Key arithmetic       | Add or multiply secret and public keys by a tweak, negate, combine public keys                 |
-| Recovery             | Recoverable ECDSA signatures and public key recovery, as Bitcoin signed messages use           |
-| ElligatorSwift       | Public keys encoded as 64 random-looking bytes, and the x-only Diffie-Hellman exchange of BIP 324 |
-| Safety               | Validated values, no aborts, length checks before every C call, one read-only context for all threads |
-| Testing              | QuickCheck `Arbitrary` instances for secret keys, hashes and tweaks                            |
-
-### What is not included
-
-- No hashing. Pass a 32-byte hash you computed with a hash library, such as
-  `cryptohash-sha256` or haskoin-core.
-- No plain ECDH, MuSig2 or adaptor signatures, although libsecp256k1 or its
-  forks offer some of them. The one Diffie-Hellman exchange bound is that of
-  BIP 324, on ElligatorSwift encodings.
-- No secure erasure of secret keys from memory. See [Security notes](#security-notes).
-
-## Installation
-
-### System library
-
-The package needs [libsecp256k1](https://github.com/bitcoin-core/secp256k1)
-**0.2.0 or later** and `pkg-config` to find it. Public key recovery also needs
-the library's recovery module, which the packages below include.
+You need [libsecp256k1](https://github.com/bitcoin-core/secp256k1) 0.2.0 or
+later, built with its recovery module, and `pkg-config`:
 
 ```sh
-# Debian and Ubuntu (24.04 ships 0.2.0)
-sudo apt-get install libsecp256k1-dev pkg-config
-
-# Fedora
-sudo dnf install libsecp256k1-devel pkgconf
-
-# macOS with Homebrew
-brew install secp256k1 pkg-config
-
-# Nix
-nix-shell -p secp256k1 pkg-config
+sudo apt-get install libsecp256k1-dev pkg-config    # Debian, Ubuntu
+sudo dnf install libsecp256k1-devel pkgconf         # Fedora
+brew install secp256k1 pkg-config                   # macOS
+nix-shell -p secp256k1 pkg-config                   # Nix
+pkg-config --modversion libsecp256k1                # check: 0.2.0 or later
 ```
 
-Check what you have:
+If your distribution's version is older (Debian 11), build the library from
+source with `./autogen.sh && ./configure --enable-module-recovery && make &&
+sudo make install`.
 
-```sh
-pkg-config --modversion libsecp256k1   # must print 0.2.0 or later
+Then add the package to your project. With Cabal, list `secp256k1-haskell` in
+`build-depends` and run `cabal update && cabal build`. With Stack, list it in
+your `.cabal` or `package.yaml`, and add it to `extra-deps` of `stack.yaml` if
+your snapshot lacks it:
+
+```yaml
+extra-deps:
+  - secp256k1-haskell-3.1.2
 ```
 
-Older distributions, such as Debian 11, ship an earlier version. Build the
-library from source then:
+### Package flags
 
-```sh
-git clone https://github.com/bitcoin-core/secp256k1.git
-cd secp256k1
-./autogen.sh
-./configure --enable-module-recovery
-make && sudo make install
-```
+Both flags are on by default. Turn one off when your libsecp256k1 lacks the
+module (`stack build --flag secp256k1-haskell:-NAME` or `cabal build -f -NAME`).
 
-If your library was built without the recovery module, build this package with
-the `recovery` flag off: `stack build --flag secp256k1-haskell:-recovery`, or
-`cabal build -f -recovery`. Everything except `Crypto.Secp256k1.Recovery` still
-works.
-
-ElligatorSwift (`Crypto.Secp256k1.EllSwift`) needs libsecp256k1 **0.4.0 or
-later**, built with its `ellswift` module, which is on by default. Ubuntu 24.04
-ships 0.2.0, which does not have it; Ubuntu 26.04, Fedora, Homebrew and Nixpkgs
-ship versions that do. With an older library, build this package with the
-`ellswift` flag off: `stack build --flag secp256k1-haskell:-ellswift`, or
-`cabal build -f -ellswift`.
-
-### Step by step with Stack
-
-1. Install [Stack](https://docs.haskellstack.org/) and the library above.
-2. Create a project:
-
-   ```sh
-   stack new sig-demo simple
-   cd sig-demo
-   ```
-
-3. Add `secp256k1-haskell` and `bytestring` to `build-depends` in
-   `sig-demo.cabal`.
-4. If your resolver does not include the package, add it to `stack.yaml`:
-
-   ```yaml
-   extra-deps:
-     - secp256k1-haskell-3.1.2
-   ```
-
-5. Put the [quick start](#quick-start) program in `src/Main.hs` and run it with
-   `stack run`. It prints `True` three times.
-
-### With Cabal
-
-```cabal
-build-depends:
-    base
-  , bytestring
-  , secp256k1-haskell
-```
-
-Run `cabal update` first, then `cabal build`.
+| Flag        | Module it builds           | Needs libsecp256k1                                              |
+| ----------- | -------------------------- | --------------------------------------------------------------- |
+| `recovery`  | `Crypto.Secp256k1.Recovery` | built with `--enable-module-recovery` (distribution packages are) |
+| `ellswift`  | `Crypto.Secp256k1.EllSwift` | 0.4.0 or later (Ubuntu 24.04 ships 0.2.0)                         |
 
 ## Quick start
 
@@ -200,75 +77,57 @@ main = do
       pub = derivePubKey key
 
   -- ECDSA
-  let s = signMsg key hash
-  print (verifySig pub s hash)
+  print (verifySig pub (signMsg key hash) hash)
 
   -- BIP-340 Schnorr, with fresh auxiliary randomness
   schnorr <- signSchnorrIO key hash
   print (verifySchnorr pub schnorr hash)
 
-  -- Round trip through the standard encodings
+  -- Round trip through the standard encoding
   let Just pub' = importPubKey (exportPubKey True pub)
   print (pub == pub')
 ```
 
-## Tutorial: sign, verify and serialize
+It prints `True` three times.
 
-This walks through what a wallet or a protocol implementation typically does,
-and why each step looks the way it does.
+## Using it
 
-### 1. Nothing to set up
+### Values
 
-```haskell
-import Crypto.Secp256k1
-```
+Each type holds only valid values. The raw constructors are hidden: use these
+functions to build them.
 
-libsecp256k1 needs a context, which holds random blinding values, but there is
-none to create here. The package makes one the first time a function needs it,
-randomizes it, and uses it for every call from every thread. See
-[Contexts](#contexts).
+| Type         | What it holds                                  | Built with                                  |
+| ------------ | ---------------------------------------------- | ------------------------------------------- |
+| `SecKey`     | 32-byte number from 1 to n − 1                 | `secKey`, `IsString`                        |
+| `PubKey`     | a point on the curve                           | `importPubKey`, `derivePubKey`              |
+| `Msg`        | a 32-byte hash                                 | `msg`                                       |
+| `Sig`        | ECDSA signature, both parts from 1 to n − 1    | `signMsg`, `importSig`, `importCompactSig`  |
+| `CompactSig` | 64 bytes, r ‖ s                                | `exportCompactSig`, `compactSig`            |
+| `SchnorrSig` | 64-byte BIP-340 signature                      | `signSchnorr`, `schnorrSig`                 |
+| `Tweak`      | 32-byte number from 0 to n − 1                 | `tweak`                                     |
+| `RecSig`     | ECDSA signature with its recovery id           | `signRecMsg`, `importCompactRecSig`         |
 
-### 2. Get keys from bytes
+n is the order of the curve. Every import returns `Maybe`, so malformed input
+is handled in one place.
 
-```haskell
-case secKey keyBytes of
-  Nothing -> fail "not a valid secret key"
-  Just key -> ...
-```
+`x.get` (with `OverloadedRecordDot`) gives the bytes of a value, but for
+`PubKey` and `Sig` these are libsecp256k1's internal layout: never send them.
+Serialize with `exportPubKey` (SEC1, 33 or 65 bytes), `exportSig` (DER, as in
+Bitcoin transactions) and `exportCompactSig`. `Show`, `Read` and `IsString` use
+hex of a standard encoding. `Show` of a `SecKey` prints `SecKey <redacted>`.
 
-`secKey` refuses 0 and numbers not below the curve order, so a `SecKey` is
-always usable. In practice, keys come from a wallet: from a BIP-39 mnemonic and
-BIP-32 derivation in haskoin-core, or from 32 bytes of the operating system's
-secure randomness (`getEntropy 32` from the `entropy` package).
-
-### 3. Hash, then sign
+### Sign and verify
 
 The library signs 32-byte hashes, not messages. Which hash to use is part of
-the protocol: Bitcoin transactions use double SHA-256 of a specific
-serialization, BIP-340 uses tagged hashes. Build the `Msg` from your hash:
+your protocol (Bitcoin transactions use double SHA-256 of a serialization,
+BIP-340 uses tagged hashes). Signing is deterministic, so there is no random
+number generator to get wrong.
 
 ```haskell
 let Just m = msg hashBytes
-    s = signMsgLowR key m -- or signMsg for plain RFC 6979
-```
+    s = signMsgLowR key m          -- signMsg for plain RFC 6979
 
-Signing is deterministic: the same key and hash give the same signature, so
-there is no random number generator to get wrong.
-
-### 4. Serialize for the wire
-
-Never send the `get` bytes of a `PubKey` or `Sig`: they are libsecp256k1's
-internal layout. Use the standard encodings:
-
-```haskell
-let pubBytes = exportPubKey True pub -- 33-byte compressed SEC1
-    derBytes = exportSig s -- DER, as in Bitcoin transactions
-    compactBytes = exportCompactSig s -- 64 bytes r || s
-```
-
-### 5. Parse and verify what you receive
-
-```haskell
 verified = fromMaybe False $ do
   pub <- importPubKey pubBytes
   s <- importSig derBytes
@@ -276,115 +135,39 @@ verified = fromMaybe False $ do
   return (verifySig pub (normalizeSig s) m)
 ```
 
-Every import returns `Maybe`, so malformed input is handled in one place.
-`normalizeSig` is there because `verifySig` only accepts lower-S signatures;
-apply it when the signature may come from software that does not produce them,
-such as old Bitcoin transactions. Leave it out when your protocol requires
-lower-S, as Bitcoin's relay rules do.
+`verifySig` accepts only lower-S signatures. Apply `normalizeSig` when the
+signature may come from software that does not produce them, such as old
+Bitcoin transactions. Leave it out where your protocol requires lower-S, as
+Bitcoin's relay rules do. `isLowS` and `isLowR` test a signature.
 
-### 6. Move to Schnorr where the protocol allows
+### Schnorr (BIP-340)
 
 ```haskell
-sig <- signSchnorrIO key m
+sig <- signSchnorrIO key m                  -- fresh auxiliary randomness
 let ok = verifySchnorr pub sig m
-    xonly = exportXOnlyPubKey pub -- 32 bytes, as BIP-340 publishes keys
+    xonly = exportXOnlyPubKey pub           -- 32 bytes, as BIP-340 publishes keys
 ```
 
-Schnorr signatures are always 64 bytes, are not malleable, and are what Taproot
-uses. `signSchnorrIO` mixes fresh randomness into the nonce, as BIP-340
-recommends, to protect against fault attacks.
+`signSchnorr` is deterministic; `signSchnorrIO` mixes fresh randomness into the
+nonce, as BIP-340 recommends against fault attacks; `signSchnorrWithAux` takes
+the randomness from you. All of them verify the signature before returning it.
 
-## Concepts
-
-### Values
-
-| Type         | What it holds                                            | Built with                              |
-| ------------ | -------------------------------------------------------- | --------------------------------------- |
-| `SecKey`     | 32-byte number from 1 to n − 1                           | `secKey`, `IsString`                    |
-| `PubKey`     | A point on the curve                                     | `importPubKey`, `derivePubKey`          |
-| `Msg`        | 32-byte hash                                             | `msg`                                   |
-| `Sig`        | ECDSA signature with both components from 1 to n − 1    | `signMsg`, `importSig`, `importCompactSig` |
-| `CompactSig` | 64 bytes, r ‖ s                                          | `exportCompactSig`, `compactSig`        |
-| `SchnorrSig` | 64-byte BIP-340 signature                                | `signSchnorr`, `schnorrSig`             |
-| `Tweak`      | 32-byte number from 0 to n − 1                           | `tweak`                                 |
-| `RecSig`     | ECDSA signature with its recovery id                     | `signRecMsg`, `importCompactRecSig`     |
-
-Here n is the order of the curve. The raw constructors are hidden, so these
-are the only ways to build values. `x.get` gives the bytes of a value, with
-`OverloadedRecordDot`. It is not a field, so a record update such as
-`key {get = bytes}` does not compile: an update would replace the bytes
-without the checks.
-`Show` prints hex, except for `SecKey`, which it redacts. See
-[Security notes](#security-notes).
-
-### Contexts
-
-There is no context in the API. libsecp256k1 needs a context object for every
-call, which holds its error callbacks and the random blinding values that
-protect secret key operations against side channels. The package keeps a
-single global one:
-
-- **Created on first use.** The first call that needs it creates it, once per
-  process, even when several threads arrive together. That call is slower
-  than the following ones by the time it takes to create the context and
-  read 32 bytes from the operating system's secure random source.
-- **Randomized once.** It is seeded with those bytes before it is used, as
-  libsecp256k1 recommends. Blinding changes how the computation runs, not its
-  results.
-- **Never re-randomized.** After its creation the context is only read, so
-  any number of threads can use it without a lock. Randomizing again writes
-  to it, and doing that while another thread signs is a data race in the C
-  library. So there is no function for it, and the context is in a hidden
-  module where no other code can reach it. The package exposes no way to
-  create another context either.
-- **Never destroyed.** It lives as long as the process.
-
-The trade-off: a program cannot have a context per thread or per use, and
-cannot re-randomize one during a long run. The
-[changelog](https://github.com/jprupp/secp256k1-haskell/blob/master/CHANGELOG.md)
-tells how to migrate from versions before 3.0.0.
-
-### Errors
-
-Parsing and constructing return `Maybe`. Arithmetic that can produce an
-invalid result, such as a tweak that cancels a key, returns `Maybe`. Pure
-operations on valid values, such as signing, cannot fail and return their
-result directly. Programming errors, such as a value of the wrong length built
-with an internal constructor, raise an exception.
-
-## Usage guide
-
-### Lower-S and low-R
-
-```haskell
-isLowS s -- the form verifySig accepts
-isLowR s -- r below 2^255, so DER is at most 70 bytes
-normalizeSig s -- the lower-S form of any signature
-```
-
-### Key tweaking
+### Key tweaking and Taproot
 
 ```haskell
 let Just t = tweak tweakBytes
     Just childKey = tweakAddSecKey parentKey t
     Just childPub = tweakAddPubKey parentPub t
 -- derivePubKey childKey == childPub
-```
 
-This is the operation behind BIP-32 derivation; the tweak itself comes from an
-HMAC of the chain code, computed by haskoin-core. `tweakMulSecKey`,
-`tweakMulPubKey`, `tweakNegate` and `combinePubKeys` cover the other group
-operations.
-
-### Taproot
-
-```haskell
-let Just t = tweak taprootTweakBytes -- tagged hash of key and script tree
-    Just outputKey = tweakAddXOnlyPubKey internalKey t
+let Just outputKey = tweakAddXOnlyPubKey internalKey t      -- BIP-341
     Just outputSecKey = tweakAddXOnlySecKey internalSecKey t
 ```
 
-Computing the tweak, a BIP-341 tagged hash, is left to the caller.
+This is the operation behind BIP-32 derivation (the tweak comes from an HMAC of
+the chain code, which haskoin-core computes). `tweakMulSecKey`, `tweakMulPubKey`,
+`tweakNegate` and `combinePubKeys` cover the other group operations. Computing
+a Taproot tweak, a tagged hash of the key and the script tree, is up to you.
 
 ### Bitcoin signed messages
 
@@ -393,9 +176,9 @@ import Crypto.Secp256k1.Recovery
 
 let r = signRecMsg key m
     (compact, recId) = exportCompactRecSig r
--- the 65-byte message signature is a header byte (27 + recId, + 4 if the key
--- is compressed) followed by the 64 compact bytes
-recover r m -- Just the signer's PubKey
+-- The 65-byte message signature is a header byte (27 + recId, plus 4 for a
+-- compressed key) followed by the 64 compact bytes.
+recover r m    -- Just the signer's PubKey
 ```
 
 ### ElligatorSwift and BIP 324
@@ -403,146 +186,140 @@ recover r m -- Just the signer's PubKey
 ```haskell
 import Crypto.Secp256k1.EllSwift
 
--- each side makes its encoded key with fresh randomness and sends the 64 bytes
-ours <- ellSwiftCreateIO key
--- the initiator of the connection is party A, the responder party B
-let secret = ellSwiftXdhBip324 ours theirs key PartyA -- 32 bytes
-ellSwiftDecode theirs -- the PubKey behind an encoding, if one needs it
+ours <- ellSwiftCreateIO key    -- 64 random-looking bytes to send
+-- The initiator of the connection is party A, the responder party B.
+let secret = ellSwiftXdhBip324 ours theirs key PartyA    -- 32 bytes
 ```
 
-The exchange is unauthenticated: it stops a passive observer, not a man in the
-middle. See the module header.
+`ellSwiftDecode` gives the `PubKey` behind an encoding. The exchange is
+unauthenticated: it stops a passive observer, not a man in the middle.
 
 ### Testing with QuickCheck
 
-`SecKey`, `Msg` and `Tweak` have `Arbitrary` instances, so properties can
-range over them directly:
+`SecKey`, `Msg` and `Tweak` have `Arbitrary` instances:
 
 ```haskell
 prop_roundTrip :: SecKey -> Msg -> Bool
-prop_roundTrip key m =
-  verifySig (derivePubKey key) (signMsg key m) m
+prop_roundTrip key m = verifySig (derivePubKey key) (signMsg key m) m
 ```
+
+## Design
+
+- **Valid by construction.** Smart constructors and imports check every value
+  where it enters the program. A `PubKey` is always on the curve.
+- **Never abort.** libsecp256k1 calls `abort()` on an illegal argument, which
+  kills the whole Haskell process. This package replaces that callback, so a
+  bad argument becomes `Nothing`, `False` or an exception.
+- **Pure where the mathematics is pure.** Signing, verifying and tweaking are
+  pure functions. Only operations that need fresh randomness run in `IO`.
+- **Errors.** Parsing and constructing return `Maybe`, and so does arithmetic
+  that can fail (a tweak that cancels a key). Signing cannot fail. A value of
+  the wrong length built with a raw internal constructor raises an exception.
+
+### Contexts
+
+libsecp256k1 wants a context object in every call. It holds the error callback
+and the random blinding values that protect secret key operations against side
+channels. No function of this package takes one. The package keeps one global
+context:
+
+- **Created on first use**, once per process, even when several threads arrive
+  together. The first call is slower: it creates the context and reads 32 bytes
+  from the operating system's secure random source.
+- **Randomized once**, with those bytes, before anything uses it. Blinding
+  changes how the computation runs, not its results.
+- **Never changed again.** It is only read, so any number of threads can use
+  it without a lock. Randomizing it again while another thread signs would be a
+  data race in the C library, so there is no function for it, and the context
+  sits in a hidden module.
+- **Never destroyed.**
+
+The trade-off: no context per thread, and no re-randomizing during a long run.
+The [changelog](https://github.com/jprupp/secp256k1-haskell/blob/master/CHANGELOG.md)
+explains how to migrate from versions before 3.0.0.
 
 ## Differences from Bitcoin Core
 
-| Topic                      | This package                                     | Bitcoin Core                          |
-| -------------------------- | ------------------------------------------------ | ------------------------------------- |
-| ECDSA nonce                | `signMsg`: plain RFC 6979                        | Grinds for low R                      |
-| Low-R signatures           | `signMsgLowR`: same grinding, same signatures    | Default since 0.17                    |
-| High-S signatures          | `verifySig` refuses them; use `normalizeSig`     | Normalizes before verifying           |
-| Verify after ECDSA signing | No                                               | Yes, as a precaution                  |
-| Taproot tweak when signing | Separate step: `tweakAddXOnlySecKey`             | Built into Schnorr signing            |
-| Message signatures         | `signRecMsg`, no grinding                        | Same, so signatures are identical     |
-
-## Module overview
-
-| Module                                  | Contents                                                  |
-| --------------------------------------- | --------------------------------------------------------- |
-| `Crypto.Secp256k1`                      | The public API: keys, ECDSA, Schnorr, tweaks              |
-| `Crypto.Secp256k1.Recovery`             | Recoverable signatures and public key recovery            |
-| `Crypto.Secp256k1.EllSwift`             | ElligatorSwift encodings and the BIP 324 key exchange     |
-| `Crypto.Secp256k1.Internal.*`           | Raw constructors and helpers; no stability promise        |
-
-The exposed internal modules are `Base`, `Recovery`, `EllSwift`, `ForeignTypes`
-and `Util`. The modules that hold the global context (`Context`), create
-contexts (`ContextOps`) or bind the C functions, which all take a context
-(`BaseOps`, `RecoveryOps`, `EllSwiftOps`), are hidden. Nothing a program can
-import makes, takes or names a context, so the raw foreign imports cannot be
-called from outside the package.
+| Topic                      | This package                                  | Bitcoin Core                      |
+| -------------------------- | --------------------------------------------- | --------------------------------- |
+| ECDSA nonce                | `signMsg`: plain RFC 6979                     | grinds for a low R                |
+| Low-R signatures           | `signMsgLowR`: same grinding, same signatures | the default since 0.17            |
+| High-S signatures          | `verifySig` refuses them; use `normalizeSig`  | normalizes before verifying       |
+| Verify after ECDSA signing | no                                            | yes, as a precaution              |
+| Taproot tweak when signing | a separate step: `tweakAddXOnlySecKey`        | built into Schnorr signing        |
+| Message signatures         | `signRecMsg`, no grinding                     | the same, so signatures are equal |
 
 ## Security notes
 
 - **Secret keys stay in memory.** A `SecKey` is an ordinary `ByteString`. The
-  garbage collector may copy it, and nothing clears it when it is no longer
-  used. If your threat model includes an attacker reading process memory,
-  keep keys in a hardware device instead.
-- **`Show` redacts secret keys.** `show` on a `SecKey` gives `SecKey <redacted>`,
-  so a record that holds a key and derives `Show` can go in a log line or an
-  error message. Only `Show` is redacted. `get` gives the bytes, and `Read`
-  and `IsString` parse hex, so a key you write out yourself is yours to
-  protect.
-- **Verification only proves what was signed.** It is your protocol's job to
-  hash the right data; signing a hash an attacker chose is as good as signing
-  whatever they want.
-- **Use fresh randomness for Schnorr when you can.** `signSchnorrIO` protects
-  against fault attacks that deterministic signing does not.
-- **Keep libsecp256k1 up to date.** Security fixes land in the C library;
-  this package only binds it.
+  garbage collector may copy it, and nothing clears it. If your threat model
+  includes an attacker reading process memory, keep keys in a hardware device.
+- **`Show` redacts secret keys**, so a record holding a key can go in a log
+  line. `get` still gives the bytes, and `Read` and `IsString` parse hex, so a
+  key you write out yourself is yours to protect.
+- **A valid signature only proves what was signed.** Your protocol must hash
+  the right data.
+- **Keep libsecp256k1 up to date.** Security fixes land in the C library; this
+  package only binds it.
 
-## Building and testing
+## Modules
 
-Nix is the builder for everyday work, chosen in `haskell-dev.toml`. Stack and
-Cabal work too, and are tested before a release.
+| Module                        | Contents                                              |
+| ----------------------------- | ----------------------------------------------------- |
+| `Crypto.Secp256k1`            | keys, ECDSA, Schnorr, tweaks                          |
+| `Crypto.Secp256k1.Recovery`   | recoverable signatures and public key recovery        |
+| `Crypto.Secp256k1.EllSwift`   | ElligatorSwift encodings and the BIP 324 exchange     |
+| `Crypto.Secp256k1.Internal.*` | raw constructors and helpers; no stability promise    |
 
-**The project's own checks** run on Nix, because `haskell-dev.toml` says
-`builder = "nix"`: `haskell-dev test` and `haskell-dev docs` of
-[haskell-dev](https://github.com/jprupp/tools) build with Cabal in the flake's
-development shell (`nix develop`), compiling only what changed, run the tests
-and check the comments. `--stack` or `--cabal` on the command line runs them
-with Stack or Cabal instead.
-
-**With Nix.**
-
-```sh
-nix build             # secp256k1-haskell: builds the library and runs its tests
-nix flake check       # the same, as the flake's check
-nix develop           # a shell: GHC with every dependency, cabal-install, hpack
-nix develop -c cabal test      # build and test with Cabal in it, offline
-nix develop -c cabal haddock   # the Haddock pages
-```
-
-`nix build` builds the library and runs its test suite in Nix's sandbox
-(nixpkgs' default `doCheck`): a failing test fails the build. To use the
-package from another flake, add `inputs.secp256k1-haskell.url =
-"github:jprupp/secp256k1-haskell";` and take
-`secp256k1-haskell.packages.${system}.default`. `flake.nix` names the
-project's binary cache, `https://packages.haskoin.com/nix`; Nix uses it only
-for a user it trusts, or with `--accept-flake-config`. Nix sees only the files
-that git knows: `git add -N` a new file before a build.
-
-**With Stack.** `stack build` and `stack test`, on the snapshot of `stack.yaml`.
-
-**With Cabal.** `cabal build` and `cabal test`: the `.cabal` file is in the
-repository (generated from `package.yaml` by hpack).
-
+The exposed internal modules are `Base`, `Recovery`, `EllSwift`, `ForeignTypes`
+and `Util`. The modules that hold or create the context, and those that bind the
+C functions (all of which take a context), are hidden, so nothing a program can
+import makes, takes or names a context.
 
 ## Development
 
 ```sh
 git clone https://github.com/jprupp/secp256k1-haskell.git
 cd secp256k1-haskell
+nix develop                       # GHC, every dependency, cabal-install, hpack
+nix develop -c cabal build        # build
+nix develop -c cabal test         # test
+nix develop -c cabal haddock      # documentation
 ```
 
-[Building and testing](#building-and-testing) says how to build, test and
-document it.
+[haskell-dev](https://github.com/jprupp/tools) wraps this: `haskell-dev build`,
+`haskell-dev test` and `haskell-dev docs` use Nix, as `haskell-dev.toml` says;
+`--stack` or `--cabal` picks another builder. `nix build` builds the library
+and runs its tests in Nix's sandbox; a failing test fails the build. Stack
+(`stack build`, `stack test`) and plain Cabal work too, and CI runs Stack with
+the system library. Nix sees only files that git knows: `git add -N` a new file
+before building.
 
-`package.yaml` is the source of the package description. Change it rather than
-`secp256k1-haskell.cabal`, which [hpack](https://github.com/sol/hpack)
-generates.
+To use the package from another flake, add
+`inputs.secp256k1-haskell.url = "github:jprupp/secp256k1-haskell";` and take
+`secp256k1-haskell.packages.${system}.default`. The project's binary cache,
+`https://packages.haskoin.com/nix`, is named in `flake.nix`; Nix uses it for a
+user it trusts, or with `--accept-flake-config`.
 
-The tests are in `test/` and use [hspec](https://hspec.github.io/) and
-QuickCheck, with published test vectors from RFC 6979, Bitcoin Core and
-BIP-340. CI runs them with Stack and the system library.
+`package.yaml` is the source of the package description; change it, not the
+`.cabal` file that [hpack](https://github.com/sol/hpack) generates. The tests
+in `test/` use [hspec](https://hspec.github.io/) and QuickCheck, with published
+vectors from RFC 6979, Bitcoin Core and the BIPs.
 
 ### Contributing
 
-Pull requests are welcome.
-
-- Add tests for the behaviour you change, with published test vectors where
-  they exist.
-- Keep the documentation in step with the code, as `CLAUDE.md` describes.
-- Describe the change in `CHANGELOG.md`, which follows
-  [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+Pull requests are welcome. Add tests for the behaviour you change, with
+published vectors where they exist. Keep the documentation in step with the
+code, as `CLAUDE.md` describes, and describe the change in `CHANGELOG.md`
+([Keep a Changelog](https://keepachangelog.com/en/1.0.0/)).
 
 ## Related projects
 
-- [haskoin-core](https://github.com/jprupp/haskoin-core) builds Bitcoin keys,
-  addresses, transactions and PSBTs on this package.
-- [libsecp256k1](https://github.com/bitcoin-core/secp256k1) is the C library
+- [haskoin-core](https://github.com/jprupp/haskoin-core): Bitcoin keys,
+  addresses, transactions and PSBTs, built on this package.
+- [libsecp256k1](https://github.com/bitcoin-core/secp256k1): the C library
   underneath.
 
 ## License
 
-secp256k1-haskell is released under the
-[MIT License](https://github.com/jprupp/secp256k1-haskell/blob/master/LICENSE).
+[MIT](https://github.com/jprupp/secp256k1-haskell/blob/master/LICENSE).
