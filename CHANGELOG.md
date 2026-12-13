@@ -12,6 +12,14 @@ in which the first two numbers together are the major version.
 - `flake.nix`: the package, whose build runs the tests, and a development
   shell (`nix develop`) for Cabal.
 
+### Changed
+
+- `EllSwift` is no longer a record with a field `get`: a record update could
+  build an encoding that is not 64 bytes. `e.get` still gives the bytes (a
+  `HasField` instance, as for the other types), and `ellSwift` checks the
+  length. A record update or the selector function `get` on an `EllSwift` no
+  longer compiles.
+
 ### Removed
 
 - Unused bindings of the hidden modules `Crypto.Secp256k1.Internal.ContextOps`

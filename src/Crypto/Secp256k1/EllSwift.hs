@@ -51,7 +51,7 @@
 -- guarantee.
 module Crypto.Secp256k1.EllSwift
   ( -- * Encodings
-    EllSwift (get),
+    EllSwift,
     ellSwift,
     ellSwiftCreate,
     ellSwiftCreateIO,

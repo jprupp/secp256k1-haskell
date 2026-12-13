@@ -1,7 +1,9 @@
+{-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
-{-# LANGUAGE NoFieldSelectors #-}
+{-# LANGUAGE MultiParamTypeClasses #-}
 
 -- | Internal module. Everything is exported, including the raw v'EllSwift'
 -- constructor that "Crypto.Secp256k1.EllSwift" hides, and there is no API
@@ -37,6 +39,7 @@ import Data.Maybe (fromMaybe)
 import Data.String (IsString (..))
 import Foreign (castPtr, nullPtr, peek)
 import GHC.Generics (Generic)
+import GHC.Records (HasField (..))
 import System.Entropy (getEntropy)
 import System.IO.Unsafe (unsafePerformIO)
 import Text.Read
@@ -58,8 +61,13 @@ import Text.Read
 -- so 'Eq' compares encodings, not points.
 --
 -- 'Show', 'Read' and 'IsString' use hex.
-newtype EllSwift = EllSwift {get :: ByteString}
+newtype EllSwift = EllSwift ByteString
   deriving (Eq, Ord, Generic, Hashable, NFData)
+
+-- | @e.get@ gives the 64 bytes. It is not a field, so a record update cannot
+-- build an encoding of another length.
+instance HasField "get" EllSwift ByteString where
+  getField (EllSwift bytes) = bytes
 
 instance Read EllSwift where
   readPrec = parens $ do
