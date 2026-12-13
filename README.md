@@ -339,11 +339,10 @@ single global one:
   create another context either.
 - **Never destroyed.** It lives as long as the process.
 
-What was given up: before version 3.0.0 the caller created contexts and
-passed one to every function, which allowed a context per thread or per use
-and re-randomizing during a long run. Neither is possible now. See the
+The trade-off: a program cannot have a context per thread or per use, and
+cannot re-randomize one during a long run. The
 [changelog](https://github.com/jprupp/secp256k1-haskell/blob/master/CHANGELOG.md)
-for how to migrate.
+tells how to migrate from versions before 3.0.0.
 
 ### Errors
 
@@ -473,7 +472,15 @@ called from outside the package.
 
 ## Building and testing
 
-Nix is the builder for everyday work, chosen in `haskell-dev.toml`. Stack and Cabal work too, and are tested before a release.
+Nix is the builder for everyday work, chosen in `haskell-dev.toml`. Stack and
+Cabal work too, and are tested before a release.
+
+**The project's own checks** run on Nix, because `haskell-dev.toml` says
+`builder = "nix"`: `haskell-dev test` and `haskell-dev docs` of
+[haskell-dev](https://github.com/jprupp/tools) build with Cabal in the flake's
+development shell (`nix develop`), compiling only what changed, run the tests
+and check the comments. `--stack` or `--cabal` on the command line runs them
+with Stack or Cabal instead.
 
 **With Nix.**
 
@@ -485,13 +492,20 @@ nix develop -c cabal test      # build and test with Cabal in it, offline
 nix develop -c cabal haddock   # the Haddock pages
 ```
 
-`nix build` builds the library and runs its test suite in Nix's sandbox (nixpkgs' default `doCheck`): a failing test fails the build. To use the package from another flake, add `inputs.secp256k1-haskell.url = "github:jprupp/secp256k1-haskell";` and take `secp256k1-haskell.packages.${system}.default`. `flake.nix` names the project's binary cache, `https://packages.haskoin.com/nix`; Nix uses it only for a user it trusts, or with `--accept-flake-config`. Nix sees only the files that git knows: `git add -N` a new file before a build.
+`nix build` builds the library and runs its test suite in Nix's sandbox
+(nixpkgs' default `doCheck`): a failing test fails the build. To use the
+package from another flake, add `inputs.secp256k1-haskell.url =
+"github:jprupp/secp256k1-haskell";` and take
+`secp256k1-haskell.packages.${system}.default`. `flake.nix` names the
+project's binary cache, `https://packages.haskoin.com/nix`; Nix uses it only
+for a user it trusts, or with `--accept-flake-config`. Nix sees only the files
+that git knows: `git add -N` a new file before a build.
 
 **With Stack.** `stack build` and `stack test`, on the snapshot of `stack.yaml`.
 
-**With Cabal.** `cabal build` and `cabal test`: the `.cabal` file is in the repository (generated from `package.yaml` by hpack).
+**With Cabal.** `cabal build` and `cabal test`: the `.cabal` file is in the
+repository (generated from `package.yaml` by hpack).
 
-**The project's own checks** run on Nix, because `haskell-dev.toml` says `builder = "nix"`: `haskell-dev test` and `haskell-dev docs` of [haskell-dev](https://github.com/jprupp/tools) build with Cabal in the flake's development shell (`nix develop`), compiling only what changed, run the tests and check the comments. `--stack` or `--cabal` on the command line runs them with Stack or Cabal instead.
 
 ## Development
 

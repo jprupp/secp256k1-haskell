@@ -1,8 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
-{-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE NoFieldSelectors #-}
 
 -- | Internal module. Everything is exported, including the raw v'EllSwift'
@@ -50,7 +48,7 @@ import Text.Read
   )
 
 -- | ElligatorSwift encoding of a public key: 64 bytes, two field elements u
--- and t as 32-byte big-endian numbers. Unlike the @get@ field of a t'PubKey',
+-- and t as 32-byte big-endian numbers. Unlike the bytes that @get@ gives for a t'PubKey',
 -- these bytes are a standard encoding, the same on every platform, and they
 -- are what BIP 324 sends on the wire.
 --

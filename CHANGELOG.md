@@ -27,6 +27,9 @@ in which the first two numbers together are the major version.
 
 ### Changed
 
+- The lower bound of `base` is 4.16 (GHC 9.2), which the sources need; the
+  test suite no longer lists `entropy` and `string-conversions`, and the
+  generated `Paths_` module is left out of it.
 - The test suite depends on the library instead of compiling its sources
   again, since no test reaches a hidden module now. It no longer needs
   `mtl` or `HUnit`.

@@ -1,5 +1,3 @@
-{-# LANGUAGE DuplicateRecordFields #-}
-
 -- | ECDSA and BIP-340 Schnorr signatures on the secp256k1 curve, through
 -- <https://github.com/bitcoin-core/secp256k1 libsecp256k1>.
 --
@@ -116,12 +114,10 @@
 --   the context is in a hidden module where no other code can reach it
 --   either.
 --
--- * __What was given up.__ Before version 3.0.0 the caller created contexts
---   with @createContext@ and passed one to every function. That allowed
---   a context per thread or per use, and re-randomizing one with
---   @randomizeContext@ during a long run. Both are gone. In exchange, the
---   argument that carried no information is gone from every signature, a
---   context can no longer be modified under a thread that is using it, and
+-- * __The trade-off.__ A program cannot have a context per thread or per
+--   use, and cannot re-randomize one during a long run. In exchange, no
+--   signature carries a context argument that holds no information, a
+--   context cannot be modified under a thread that is using it, and
 --   instances such as 'Show' and 'Read' use the same randomized context as
 --   everything else.
 --

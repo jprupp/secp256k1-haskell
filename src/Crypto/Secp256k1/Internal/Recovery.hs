@@ -1,12 +1,10 @@
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedRecordDot #-}
-{-# LANGUAGE NoFieldSelectors #-}
 
 -- | Internal module. Everything is exported, including the raw t'RecSig'
 -- constructor that "Crypto.Secp256k1.Recovery" hides, and there is no API
@@ -119,7 +117,7 @@ recSigFromEncoding bs = do
   importCompactRecSig (CompactSig (BS.take 64 bs)) (BS.last bs)
 
 -- | Import a recoverable signature from the bytes of its internal
--- representation, as found in the @get@ field of a t'RecSig' on the same
+-- representation, as found in the bytes that @get@ gives for a t'RecSig' on the same
 -- platform. 'Nothing' unless the bytes are the canonical representation of a
 -- signature whose components are both in the range 1 to n−1, with a recovery
 -- id of 0 to 3. Signatures from other sources go through

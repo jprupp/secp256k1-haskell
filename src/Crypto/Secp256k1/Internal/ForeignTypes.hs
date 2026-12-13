@@ -70,9 +70,10 @@ type SerFlags = CUInt
 -- | Return value of a C function: 1 for success, 0 for failure.
 type Ret = CInt
 
--- | Nonce generation function, as @secp256k1_nonce_function@. The bindings pass
--- 'Foreign.nullFunPtr' for the default RFC 6979 function, or a pointer to
--- Bitcoin Core's grinding data through the last argument.
+-- | Nonce generation function, as @secp256k1_nonce_function@. The bindings always pass
+-- 'Foreign.nullFunPtr', for the default RFC 6979 function. The grinding data
+-- of Bitcoin Core goes through the separate data argument of the signing call,
+-- not through this function type.
 type NonceFun a =
   Ptr CUChar ->
   Ptr CUChar ->

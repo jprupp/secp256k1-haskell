@@ -1,4 +1,3 @@
-{-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE OverloadedRecordDot #-}
 {-# LANGUAGE OverloadedStrings #-}
@@ -83,7 +82,9 @@ bip340Vectors =
         publicKey = "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9",
         auxRand = Just "0000000000000000000000000000000000000000000000000000000000000000",
         message = "0000000000000000000000000000000000000000000000000000000000000000",
-        signature = "e907831f80848d1069a5371b402410364bdf1c5f8307b0084c55f1ce2dca821525f66a4a85ea8b71e482a74f382d2ce5ebeee8fdb2172f477df4900d310536c0",
+        signature =
+          "e907831f80848d1069a5371b402410364bdf1c5f8307b0084c55f1ce2dca8215\
+          \25f66a4a85ea8b71e482a74f382d2ce5ebeee8fdb2172f477df4900d310536c0",
         result = True
       },
     BIP340Vector
@@ -93,7 +94,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Just "0000000000000000000000000000000000000000000000000000000000000001",
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "6896bd60eeae296db48a229ff71dfe071bde413e6d43f917dc8dcf8c78de33418906d11ac976abccb20b091292bff4ea897efcb639ea871cfa95f6de339e4b0a",
+        signature =
+          "6896bd60eeae296db48a229ff71dfe071bde413e6d43f917dc8dcf8c78de3341\
+          \8906d11ac976abccb20b091292bff4ea897efcb639ea871cfa95f6de339e4b0a",
         result = True
       },
     BIP340Vector
@@ -103,7 +106,9 @@ bip340Vectors =
         publicKey = "dd308afec5777e13121fa72b9cc1b7cc0139715309b086c960e18fd969774eb8",
         auxRand = Just "c87aa53824b4d7ae2eb035a2b5bbbccc080e76cdc6d1692c4b0b62d798e6d906",
         message = "7e2d58d8b3bcdf1abadec7829054f90dda9805aab56c77333024b9d0a508b75c",
-        signature = "5831aaeed7b44bb74e5eab94ba9d4294c49bcf2a60728d8b4c200f50dd313c1bab745879a5ad954a72c45a91c3a51d3c7adea98d82f8481e0e1e03674a6f3fb7",
+        signature =
+          "5831aaeed7b44bb74e5eab94ba9d4294c49bcf2a60728d8b4c200f50dd313c1b\
+          \ab745879a5ad954a72c45a91c3a51d3c7adea98d82f8481e0e1e03674a6f3fb7",
         result = True
       },
     BIP340Vector
@@ -113,7 +118,9 @@ bip340Vectors =
         publicKey = "25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517",
         auxRand = Just "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
         message = "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-        signature = "7eb0509757e246f19449885651611cb965ecc1a187dd51b64fda1edc9637d5ec97582b9cb13db3933705b32ba982af5af25fd78881ebb32771fc5922efc66ea3",
+        signature =
+          "7eb0509757e246f19449885651611cb965ecc1a187dd51b64fda1edc9637d5ec\
+          \97582b9cb13db3933705b32ba982af5af25fd78881ebb32771fc5922efc66ea3",
         result = True
       },
     BIP340Vector
@@ -123,7 +130,9 @@ bip340Vectors =
         publicKey = "d69c3509bb99e412e68b0fe8544e72837dfa30746d8be2aa65975f29d22dc7b9",
         auxRand = Nothing,
         message = "4df3c3f68fcc83b27e9d42c90431a72499f17875c81a599b566c9889b9696703",
-        signature = "00000000000000000000003b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6376afb1548af603b3eb45c9f8207dee1060cb71c04e80f593060b07d28308d7f4",
+        signature =
+          "00000000000000000000003b78ce563f89a0ed9414f5aa28ad0d96d6795f9c63\
+          \76afb1548af603b3eb45c9f8207dee1060cb71c04e80f593060b07d28308d7f4",
         result = True
       },
     BIP340Vector
@@ -133,7 +142,9 @@ bip340Vectors =
         publicKey = "eefdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e17776969e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
+        signature =
+          "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769\
+          \69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
         result = False
       },
     BIP340Vector
@@ -143,7 +154,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a14602975563cc27944640ac607cd107ae10923d9ef7a73c643e166be5ebeafa34b1ac553e2",
+        signature =
+          "fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a1460297556\
+          \3cc27944640ac607cd107ae10923d9ef7a73c643e166be5ebeafa34b1ac553e2",
         result = False
       },
     BIP340Vector
@@ -153,7 +166,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "1fa62e331edbc21c394792d2ab1100a7b432b013df3f6ff4f99fcb33e0e1515f28890b3edb6e7189b630448b515ce4f8622a954cfe545735aaea5134fccdb2bd",
+        signature =
+          "1fa62e331edbc21c394792d2ab1100a7b432b013df3f6ff4f99fcb33e0e1515f\
+          \28890b3edb6e7189b630448b515ce4f8622a954cfe545735aaea5134fccdb2bd",
         result = False
       },
     BIP340Vector
@@ -163,7 +178,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769961764b3aa9b2ffcb6ef947b6887a226e8d7c93e00c5ed0c1834ff0d0c2e6da6",
+        signature =
+          "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769\
+          \961764b3aa9b2ffcb6ef947b6887a226e8d7c93e00c5ed0c1834ff0d0c2e6da6",
         result = False
       },
     BIP340Vector
@@ -173,7 +190,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "0000000000000000000000000000000000000000000000000000000000000000123dda8328af9c23a94c1feecfd123ba4fb73476f0d594dcb65c6425bd186051",
+        signature =
+          "0000000000000000000000000000000000000000000000000000000000000000\
+          \123dda8328af9c23a94c1feecfd123ba4fb73476f0d594dcb65c6425bd186051",
         result = False
       },
     BIP340Vector
@@ -183,7 +202,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "00000000000000000000000000000000000000000000000000000000000000017615fbaf5ae28864013c099742deadb4dba87f11ac6754f93780d5a1837cf197",
+        signature =
+          "0000000000000000000000000000000000000000000000000000000000000001\
+          \7615fbaf5ae28864013c099742deadb4dba87f11ac6754f93780d5a1837cf197",
         result = False
       },
     BIP340Vector
@@ -193,7 +214,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "4a298dacae57395a15d0795ddbfd1dcb564da82b0f269bc70a74f8220429ba1d69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
+        signature =
+          "4a298dacae57395a15d0795ddbfd1dcb564da82b0f269bc70a74f8220429ba1d\
+          \69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
         result = False
       },
     BIP340Vector
@@ -203,7 +226,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
+        signature =
+          "fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f\
+          \69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
         result = False
       },
     BIP340Vector
@@ -213,7 +238,9 @@ bip340Vectors =
         publicKey = "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141",
+        signature =
+          "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769\
+          \fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141",
         result = False
       },
     BIP340Vector
@@ -223,7 +250,9 @@ bip340Vectors =
         publicKey = "fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc30",
         auxRand = Nothing,
         message = "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89",
-        signature = "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e17776969e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
+        signature =
+          "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769\
+          \69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b",
         result = False
       }
   ]
@@ -253,7 +282,9 @@ bip341Vectors =
         tweakedKey = "2405b971772ad26915c8dcdf10f238753a9b837e5f8e6a86fd7c0cce5b7296d9",
         outputKey = "53a1f6e454df1aa2776a2814a721372d6258050de330b3c6d10ee8f4e0dda343",
         sigHash = "2514a6272f85cfa0f45eb907fcb0d121b808ed37c6ea160a5a9046ed5526d555",
-        keyPathSig = "ed7c1647cb97379e76892be0cacff57ec4a7102aa24296ca39af7541246d8ff14d38958d4cc1e2e478e4d4a764bbfd835b16d4e314b72937b29833060b87276c"
+        keyPathSig =
+          "ed7c1647cb97379e76892be0cacff57ec4a7102aa24296ca39af7541246d8ff1\
+          \4d38958d4cc1e2e478e4d4a764bbfd835b16d4e314b72937b29833060b87276c"
       },
     BIP341Vector
       { internalKey = "1e4da49f6aaf4e5cd175fe08a32bb5cb4863d963921255f33d3bc31e1343907f",
@@ -262,7 +293,9 @@ bip341Vectors =
         tweakedKey = "ea260c3b10e60f6de018455cd0278f2f5b7e454be1999572789e6a9565d26080",
         outputKey = "147c9c57132f6e7ecddba9800bb0c4449251c92a1e60371ee77557b6620f3ea3",
         sigHash = "325a644af47e8a5a2591cda0ab0723978537318f10e6a63d4eed783b96a71a4d",
-        keyPathSig = "052aedffc554b41f52b521071793a6b88d6dbca9dba94cf34c83696de0c1ec35ca9c5ed4ab28059bd606a4f3a657eec0bb96661d42921b5f50a95ad33675b54f"
+        keyPathSig =
+          "052aedffc554b41f52b521071793a6b88d6dbca9dba94cf34c83696de0c1ec35\
+          \ca9c5ed4ab28059bd606a4f3a657eec0bb96661d42921b5f50a95ad33675b54f"
       },
     BIP341Vector
       { internalKey = "d3c7af07da2d54f7a7735d3d0fc4f0a73164db638b2f2f7c43f711f6d4aa7e64",
@@ -271,7 +304,9 @@ bip341Vectors =
         tweakedKey = "97323385e57015b75b0339a549c56a948eb961555973f0951f555ae6039ef00d",
         outputKey = "e4d810fd50586274face62b8a807eb9719cef49c04177cc6b76a9a4251d5450e",
         sigHash = "bf013ea93474aa67815b1b6cc441d23b64fa310911d991e713cd34c7f5d46669",
-        keyPathSig = "ff45f742a876139946a149ab4d9185574b98dc919d2eb6754f8abaa59d18b025637a3aa043b91817739554f4ed2026cf8022dbd83e351ce1fabc272841d2510a"
+        keyPathSig =
+          "ff45f742a876139946a149ab4d9185574b98dc919d2eb6754f8abaa59d18b025\
+          \637a3aa043b91817739554f4ed2026cf8022dbd83e351ce1fabc272841d2510a"
       },
     BIP341Vector
       { internalKey = "f36bb07a11e469ce941d16b63b11b9b9120a84d9d87cff2c84a8d4affb438f4e",
@@ -280,7 +315,9 @@ bip341Vectors =
         tweakedKey = "a8e7aa924f0d58854185a490e6c41f6efb7b675c0f3331b7f14b549400b4d501",
         outputKey = "91b64d5324723a985170e4dc5a0f84c041804f2cd12660fa5dec09fc21783605",
         sigHash = "4f900a0bae3f1446fd48490c2958b5a023228f01661cda3496a11da502a7f7ef",
-        keyPathSig = "b4010dd48a617db09926f729e79c33ae0b4e94b79f04a1ae93ede6315eb3669de185a17d2b0ac9ee09fd4c64b678a0b61a0a86fa888a273c8511be83bfd6810f"
+        keyPathSig =
+          "b4010dd48a617db09926f729e79c33ae0b4e94b79f04a1ae93ede6315eb3669d\
+          \e185a17d2b0ac9ee09fd4c64b678a0b61a0a86fa888a273c8511be83bfd6810f"
       },
     BIP341Vector
       { internalKey = "415cfe9c15d9cea27d8104d5517c06e9de48e2f986b695e4f5ffebf230e725d8",
@@ -289,7 +326,9 @@ bip341Vectors =
         tweakedKey = "241c14f2639d0d7139282aa6abde28dd8a067baa9d633e4e7230287ec2d02901",
         outputKey = "75169f4001aa68f15bbed28b218df1d0a62cbbcf1188c6665110c293c907b831",
         sigHash = "15f25c298eb5cdc7eb1d638dd2d45c97c4c59dcaec6679cfc16ad84f30876b85",
-        keyPathSig = "a3785919a2ce3c4ce26f298c3d51619bc474ae24014bcdd31328cd8cfbab2eff3395fa0a16fe5f486d12f22a9cedded5ae74feb4bbe5351346508c5405bcfee0"
+        keyPathSig =
+          "a3785919a2ce3c4ce26f298c3d51619bc474ae24014bcdd31328cd8cfbab2eff\
+          \3395fa0a16fe5f486d12f22a9cedded5ae74feb4bbe5351346508c5405bcfee0"
       },
     BIP341Vector
       { internalKey = "c7b0e81f0a9a0b0499e112279d718cca98e79a12e2f137c72ae5b213aad0d103",
@@ -298,7 +337,9 @@ bip341Vectors =
         tweakedKey = "65b6000cd2bfa6b7cf736767a8955760e62b6649058cbc970b7c0871d786346b",
         outputKey = "712447206d7a5238acc7ff53fbe94a3b64539ad291c7cdbc490b7577e4b17df5",
         sigHash = "cd292de50313804dabe4685e83f923d2969577191a3e1d2882220dca88cbeb10",
-        keyPathSig = "ea0c6ba90763c2d3a296ad82ba45881abb4f426b3f87af162dd24d5109edc1cdd11915095ba47c3a9963dc1e6c432939872bc49212fe34c632cd3ab9fed429c4"
+        keyPathSig =
+          "ea0c6ba90763c2d3a296ad82ba45881abb4f426b3f87af162dd24d5109edc1cd\
+          \d11915095ba47c3a9963dc1e6c432939872bc49212fe34c632cd3ab9fed429c4"
       },
     BIP341Vector
       { internalKey = "77863416be0d0665e517e1c375fd6f75839544eca553675ef7fdf4949518ebaa",
@@ -307,7 +348,9 @@ bip341Vectors =
         tweakedKey = "ec18ce6af99f43815db543f47b8af5ff5df3b2cb7315c955aa4a86e8143d2bf5",
         outputKey = "77e30a5522dd9f894c3f8b8bd4c4b2cf82ca7da8a3ea6a239655c39c050ab220",
         sigHash = "cccb739eca6c13a8a89e6e5cd317ffe55669bbda23f2fd37b0f18755e008edd2",
-        keyPathSig = "bbc9584a11074e83bc8c6759ec55401f0ae7b03ef290c3139814f545b58a9f8127258000874f44bc46db7646322107d4d86aec8e73b8719a61fff761d75b5dd9"
+        keyPathSig =
+          "bbc9584a11074e83bc8c6759ec55401f0ae7b03ef290c3139814f545b58a9f81\
+          \27258000874f44bc46db7646322107d4d86aec8e73b8719a61fff761d75b5dd9"
       }
   ]
 
@@ -416,7 +459,6 @@ messageSpec = describe "messages" $ do
     msg (BS.replicate 31 7) `shouldBe` Nothing
     msg (BS.replicate 33 7) `shouldBe` Nothing
     msg "" `shouldBe` Nothing
-  -- either case of digit: the hex specs of InternalSpec
   it "shows and reads, as text and as a string" $
     property (showReadString :: Msg -> Bool)
   it "does not read an invalid message" $ do

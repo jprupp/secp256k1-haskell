@@ -1,12 +1,10 @@
 {-# LANGUAGE DataKinds #-}
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE DuplicateRecordFields #-}
 {-# LANGUAGE FlexibleInstances #-}
 {-# LANGUAGE GeneralizedNewtypeDeriving #-}
 {-# LANGUAGE ImportQualifiedPost #-}
 {-# LANGUAGE MultiParamTypeClasses #-}
 {-# LANGUAGE OverloadedRecordDot #-}
-{-# LANGUAGE NoFieldSelectors #-}
 
 -- | Internal module. Everything is exported, including the raw constructors
 -- that "Crypto.Secp256k1" hides, and there is no API stability guarantee.
@@ -364,7 +362,7 @@ belowCurveOrder :: ByteString -> Bool
 belowCurveOrder bs = BS.length bs == 32 && bs < curveOrder
 
 -- | Import a signature from the bytes of its internal representation, as
--- found in the @get@ field of a t'Sig' on the same platform. 'Nothing' unless
+-- found in the bytes that @get@ gives for a t'Sig' on the same platform. 'Nothing' unless
 -- the bytes are the canonical representation of a signature whose components
 -- are both in the range 1 to n−1. Signatures from other sources go through
 -- 'importSig' or 'importCompactSig'.
@@ -400,7 +398,7 @@ hasNonZeroComponents compact =
   BS.take 32 compact /= zero32 && BS.drop 32 compact /= zero32
 
 -- | Import a public key from the bytes of its internal representation, as
--- found in the @get@ field of a t'PubKey' on the same platform. 'Nothing'
+-- found in the bytes that @get@ gives for a t'PubKey' on the same platform. 'Nothing'
 -- unless the bytes are the canonical representation of a point on the curve.
 -- Keys from other sources go through 'importPubKey'.
 pubKey :: ByteString -> Maybe PubKey

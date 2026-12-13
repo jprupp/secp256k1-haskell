@@ -4,11 +4,10 @@
 --
 -- Every function of libsecp256k1 takes a context: an object that holds the
 -- callbacks for errors and the random blinding values that protect secret key
--- operations against side-channel leakage. Earlier versions of this package
--- made the caller create one and pass it to every function. That argument
--- carried no information, since any context gives the same results, yet it
--- ran through every signature of every program built on the package. Now the
--- package keeps a single context here and uses it for everything.
+-- operations against side-channel leakage. The package keeps a single
+-- context here and uses it for everything, so no function takes one as an
+-- argument: any context gives the same results, and such an argument would
+-- carry no information.
 --
 -- == Design
 --
@@ -48,10 +47,10 @@
 --   that creates contexts are hidden as well, so no code outside the package
 --   can make, hold or name a context at all.
 --
--- == What is given up
+-- == The trade-off
 --
--- A program can no longer have several contexts, for example one per thread
--- or one per secret, and it can no longer refresh the blinding during a long
+-- A program cannot have several contexts, for example one per thread
+-- or one per secret, and it cannot refresh the blinding during a long
 -- run. Neither changes any result. The blinding is defence in depth on top
 -- of code that is already constant-time, and seeding it once per process is
 -- what the C library asks for.

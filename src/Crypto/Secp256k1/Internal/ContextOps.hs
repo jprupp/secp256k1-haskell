@@ -6,9 +6,8 @@
 --
 -- This module is hidden: the package does not expose it, nor any other
 -- module that makes, takes or names a context. The one global context is the
--- only context there is, so the library offers no way to create another. The
--- price is that code outside the package can no longer call the raw bindings;
--- it uses the validated functions of "Crypto.Secp256k1" instead.
+-- only context there is, so the library offers no way to create another. Code
+-- outside the package cannot call the raw bindings; it uses the validated functions of "Crypto.Secp256k1" instead.
 --
 -- 'contextRandomize' and 'setIllegalCallback' modify a context, so they need
 -- exclusive access to it. They must never be given the global context after
