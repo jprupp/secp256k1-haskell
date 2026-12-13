@@ -11,7 +11,7 @@
 -- Bitcoin signed messages use this: a signature is 65 bytes, a header byte
 -- followed by r and s, and the verifier recovers the key and compares its
 -- address with the one given. The header byte is 27 plus the id, plus 4 for
--- a compressed key, and BIP 137 adds 8 or 12 more for a SegWit address.
+-- a compressed key; BIP 137 uses 8 or 12 instead of 4 for a SegWit address.
 -- 'exportCompactRecSig' and 'importCompactRecSig' convert between a t'RecSig'
 -- and the r‖s bytes with the id; the header byte itself is left to the
 -- caller.

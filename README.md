@@ -27,19 +27,20 @@ higher-level libraries. Links: [API documentation](https://hackage.haskell.org/p
 
 ## Install
 
-You need [libsecp256k1](https://github.com/bitcoin-core/secp256k1) 0.2.0 or
-later, built with its recovery module, and `pkg-config`:
+You need [libsecp256k1](https://github.com/bitcoin-core/secp256k1) 0.4.0 or
+later (0.2.0 with the `ellswift` flag off), built with its recovery module, and
+`pkg-config`:
 
 ```sh
 sudo apt-get install libsecp256k1-dev pkg-config    # Debian, Ubuntu
 sudo dnf install libsecp256k1-devel pkgconf         # Fedora
 brew install secp256k1 pkg-config                   # macOS
 nix-shell -p secp256k1 pkg-config                   # Nix
-pkg-config --modversion libsecp256k1                # check: 0.2.0 or later
+pkg-config --modversion libsecp256k1                # check: 0.4.0 or later
 ```
 
-If your distribution's version is older (Debian 11), build the library from
-source with `./autogen.sh && ./configure --enable-module-recovery && make &&
+If your distribution's version is older (Debian 12 and Ubuntu 24.04 ship
+0.2.0), turn the `ellswift` flag off or build the library from source with `./autogen.sh && ./configure --enable-module-recovery && make &&
 sudo make install`.
 
 Then add the package to your project. With Cabal, list `secp256k1-haskell` in

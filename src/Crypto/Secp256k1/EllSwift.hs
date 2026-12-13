@@ -5,7 +5,7 @@
 -- == What it is for
 --
 -- A public key on the wire is easy to spot: an x coordinate is a field
--- element for which a square root exists, and a compressed key starts with 2
+-- element x for which x³ + 7 has a square root, and a compressed key starts with 2
 -- or 3. A censor that looks for such bytes can tell an encrypted Bitcoin
 -- connection from other traffic. ElligatorSwift (Chávez-Saab,
 -- Rodríguez-Henríquez and Tibouchi, <https://eprint.iacr.org/2022/759>)

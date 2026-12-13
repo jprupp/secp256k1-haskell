@@ -86,7 +86,7 @@
 --
 -- 'signMsg' is plain RFC 6979 and matches the published test vectors.
 -- Bitcoin Core also grinds the nonce until r is below 2^255, which keeps DER
--- signatures at 70 bytes. 'signMsgLowR' does the same and gives the same
+-- signatures at 70 bytes or fewer. 'signMsgLowR' does the same and gives the same
 -- signatures as Bitcoin Core.
 --
 -- 'verifySig' only accepts lower-S signatures, as libsecp256k1 does. Bitcoin
