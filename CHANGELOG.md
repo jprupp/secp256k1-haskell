@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the [Haskell Package Versioning Policy](https://pvp.haskell.org/),
 in which the first two numbers together are the major version.
 
-## [3.1.2] - Unreleased
+## [3.2.0] - Unreleased
 
 ### Added
 
@@ -19,18 +19,6 @@ in which the first two numbers together are the major version.
   `HasField` instance, as for the other types), and `ellSwift` checks the
   length. A record update or the selector function `get` on an `EllSwift` no
   longer compiles.
-
-### Removed
-
-- Unused bindings of the hidden modules `Crypto.Secp256k1.Internal.ContextOps`
-  (`none`, `verify`, `contextDestroyFunPtr`, `setErrorCallback`,
-  `contextClone`, `sign`) and `Crypto.Secp256k1.Internal.BaseOps`
-  (`ecSecKeyVerify`).
-- `.travis.yml`, which CI replaced long ago.
-- `Paths_secp256k1_haskell` is no longer listed among the exposed modules.
-
-### Changed
-
 - The lower bound of `base` is 4.16 (GHC 9.2), which the sources need.
 - No dependency on `base16`, which the Linux distributions do not package.
   The hex of `Show`, `Read` and `IsString` is read and written by
@@ -45,6 +33,15 @@ in which the first two numbers together are the major version.
   separately. A property runs 10 cases instead of 100 (set in
   `test/SpecHook.hs`), and edge cases are examples. The suite takes a tenth of
   a second where it took six.
+
+### Removed
+
+- Unused bindings of the hidden modules `Crypto.Secp256k1.Internal.ContextOps`
+  (`none`, `verify`, `contextDestroyFunPtr`, `setErrorCallback`,
+  `contextClone`, `sign`) and `Crypto.Secp256k1.Internal.BaseOps`
+  (`ecSecKeyVerify`).
+- `.travis.yml`, which CI replaced long ago.
+- `Paths_secp256k1_haskell` is no longer listed among the exposed modules.
 
 ## [3.1.1] - 2026-12-02
 
