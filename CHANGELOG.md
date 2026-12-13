@@ -16,8 +16,8 @@ in which the first two numbers together are the major version.
 ### Removed
 
 - Four unused bindings of the hidden module `Crypto.Secp256k1.Internal.ContextOps`:
-  `none`, `verify`, `contextDestroyFunPtr` and `setErrorCallback`. The
-  `.travis.yml` of the project, which CI replaced long ago.
+  `none`, `verify`, `contextDestroyFunPtr` and `setErrorCallback`.
+- The `.travis.yml` of the project, which CI replaced long ago.
 - `contextClone` and `sign` of the hidden module
   `Crypto.Secp256k1.Internal.ContextOps` and `ecSecKeyVerify` of the hidden
   module `Crypto.Secp256k1.Internal.BaseOps`, which only their own tests
@@ -26,6 +26,7 @@ in which the first two numbers together are the major version.
   generated module was listed among the exposed modules by mistake.
 
 ### Changed
+
 - The test suite depends on the library instead of compiling its sources
   again, since no test reaches a hidden module now. It no longer needs
   `mtl` or `HUnit`.
@@ -41,9 +42,7 @@ in which the first two numbers together are the major version.
   bindings that the public functions call went (parse and serialize keys
   and DER signatures, sign, verify, create a public key, tweak and combine
   keys): the public tests call those same bindings with the same vectors.
-  The raw tests that stay are those of the bindings no public function
-  calls, cloning a context and checking a secret key, which now checks the
-  keys 0 and n too. The three tests in parallel are one, over 64 values a
+  No raw test stays. The three tests in parallel are one, over 64 values a
   case, and a value of each type checks its `Read` and its `IsString` in one
   property. Gone too: "is deterministic" of `signMsg` and `signRecMsg`,
   which compared a pure function with itself; the rejections by
@@ -78,6 +77,10 @@ in which the first two numbers together are the major version.
 
 ## [3.1.0] - 2026-12-02
 
+This release breaks the API: a record update of a value of the package no
+longer compiles. It needs a major version: 3.1 is one under the Package
+Versioning Policy.
+
 ### Added
 - `Crypto.Secp256k1.EllSwift`: the ElligatorSwift encoding of public keys
   (`EllSwift`, `ellSwift`, `ellSwiftCreate`, `ellSwiftCreateIO`,
@@ -95,10 +98,6 @@ in which the first two numbers together are the major version.
   `xswiftec_inv_test_vectors.csv` (decoded back to x: the inverse map itself
   is not in the API of libsecp256k1), and the keys and shared secrets of the
   7 rows of `packet_encoding_test_vectors.csv`, copied into `test/data`.
-
-This release breaks the API: a record update of a value of the package no
-longer compiles. It needs a major version: 3.1 is one under the Package
-Versioning Policy.
 
 ### Changed
 - `Msg`, `SecKey`, `PubKey`, `Sig`, `CompactSig`, `Tweak`, `SchnorrSig` and
@@ -304,7 +303,7 @@ changes are breaking; see Changed.
 
 ### Added
 
-- Reinstaded some functions removed by accident.
+- Reinstated some functions removed by accident.
 
 ## [1.6.0] - 2026-10-31
 
@@ -373,7 +372,7 @@ changes are breaking; see Changed.
 
 - Added BIP-340 support.
 
-## [1.2.0] - 2023-03-14
+## [1.2.0] - 2024-03-14
 
 ### Changed
 
@@ -484,7 +483,7 @@ changes are breaking; see Changed.
 
 ### Removed
 
-- Hide tweak negation behind a flag for compatibilidy with Debian 9.
+- Hide tweak negation behind a flag for compatibility with Debian 9.
 
 ### Fixed
 

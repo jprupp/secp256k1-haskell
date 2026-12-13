@@ -8,7 +8,7 @@ maintainer: jprupp@protonmail.ch
 license: MIT
 license-file: LICENSE
 github: jprupp/secp256k1-haskell
-homepage: http://github.com/jprupp/secp256k1-haskell#readme
+homepage: https://github.com/jprupp/secp256k1-haskell#readme
 extra-source-files:
   - test/data/*.csv
 extra-doc-files:
@@ -16,23 +16,32 @@ extra-doc-files:
   - README.md
 flags:
   recovery:
-    description: Bind the ECDSA public key recovery module of libsecp256k1. The library must have been built with it (--enable-module-recovery), as the packages of the Linux distributions, Homebrew and Nixpkgs are. Turn the flag off for a library built without it.
+    description: >-
+      Bind the ECDSA public key recovery module of libsecp256k1. The library
+      must have been built with it (--enable-module-recovery), as the packages
+      of the Linux distributions, Homebrew and Nixpkgs are. Turn the flag off
+      for a library built without it.
     manual: true
     default: true
   ellswift:
-    description: Bind the ElligatorSwift module of libsecp256k1, which BIP 324 uses. The library must be version 0.4.0 or later, built with the module, which is the default; Ubuntu 24.04 ships 0.2.0, without it. Turn the flag off for a library without it.
+    description: >-
+      Bind the ElligatorSwift module of libsecp256k1, which BIP 324 uses. The
+      library must be version 0.4.0 or later, built with the module, which is
+      the default; Ubuntu 24.04 ships 0.2.0, without it. Turn the flag off for
+      a library without it.
     manual: true
     default: true
 dependencies:
-  - base >=4.9 && <5
+  - base >=4.16 && <5
   - bytestring >=0.10.8 && <0.13
-  - entropy >=0.3.8 && <0.5
   - deepseq >=1.4.2 && <1.6
   - hashable >=1.2.6 && <1.6
   - QuickCheck >=2.9.2 && <2.18
-  - string-conversions >=0.4 && <0.5
 library:
   source-dirs: src
+  dependencies:
+    - entropy >=0.3.8 && <0.5
+    - string-conversions >=0.4 && <0.5
   c-sources:
     - cbits/illegal_callback.c
   ghc-options:

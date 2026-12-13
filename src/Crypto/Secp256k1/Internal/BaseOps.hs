@@ -10,7 +10,7 @@
 -- Every function takes a context pointer, and the package passes its global
 -- context. Because of that argument this module is hidden: the package
 -- exposes nothing that makes, takes or names a context. Only the package
--- itself and its tests can call these bindings.
+-- itself can call these bindings.
 module Crypto.Secp256k1.Internal.BaseOps where
 
 import Crypto.Secp256k1.Internal.ContextOps (LCtx)

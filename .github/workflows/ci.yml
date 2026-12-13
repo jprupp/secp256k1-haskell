@@ -1,7 +1,7 @@
 name: CI
 
-# Built and tested twice with Stack, against the C libraries of Ubuntu and
-# with Nix, with the Haddock documentation, by the shared workflow of
+# Built and tested once with Stack, against the C libraries of Ubuntu, with the
+# Haddock documentation, by the shared workflow of
 # jprupp/tools: .github/workflows/haskell-stack.yml there says more.
 
 on:

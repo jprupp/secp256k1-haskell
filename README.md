@@ -509,7 +509,7 @@ generates.
 
 The tests are in `test/` and use [hspec](https://hspec.github.io/) and
 QuickCheck, with published test vectors from RFC 6979, Bitcoin Core and
-BIP-340. CI runs them with the system library and with Nix.
+BIP-340. CI runs them with Stack and the system library.
 
 ### Contributing
 
