@@ -129,13 +129,6 @@ foreign import ccall safe "secp256k1.h secp256k1_ecdsa_sign"
     Ptr a ->
     IO Ret
 
--- | Binding to @secp256k1_ec_seckey_verify@.
-foreign import ccall safe "secp256k1.h secp256k1_ec_seckey_verify"
-  ecSecKeyVerify ::
-    Ptr LCtx ->
-    Ptr SecKey32 ->
-    IO Ret
-
 -- | Binding to @secp256k1_ec_pubkey_create@.
 foreign import ccall safe "secp256k1.h secp256k1_ec_pubkey_create"
   ecPubKeyCreate ::

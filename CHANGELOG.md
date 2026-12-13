@@ -18,8 +18,17 @@ in which the first two numbers together are the major version.
 - Four unused bindings of the hidden module `Crypto.Secp256k1.Internal.ContextOps`:
   `none`, `verify`, `contextDestroyFunPtr` and `setErrorCallback`. The
   `.travis.yml` of the project, which CI replaced long ago.
+- `contextClone` and `sign` of the hidden module
+  `Crypto.Secp256k1.Internal.ContextOps` and `ecSecKeyVerify` of the hidden
+  module `Crypto.Secp256k1.Internal.BaseOps`, which only their own tests
+  called.
+- The module `Paths_secp256k1_haskell` is no longer exposed: Cabal's
+  generated module was listed among the exposed modules by mistake.
 
 ### Changed
+- The test suite depends on the library instead of compiling its sources
+  again, since no test reaches a hidden module now. It no longer needs
+  `mtl` or `HUnit`.
 - No dependency on `base16`, which the Linux distributions do not package.
   The hex of `Show`, `Read` and `IsString` of keys, signatures, messages,
   tweaks and ElligatorSwift encodings is read and written by a few lines of

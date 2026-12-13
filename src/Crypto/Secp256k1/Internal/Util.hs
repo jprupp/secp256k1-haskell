@@ -31,8 +31,7 @@ import System.Entropy (getEntropy)
 -- This reads the hex of 'Read' and 'Data.String.IsString', a few dozen
 -- digits at a time, so it is short rather than fast: a list of bytes and a
 -- test of each digit. haskoin-core, which depends on this package, has a
--- fast decoder of its own for hex in bulk. Until 3.1.2 this was base16, which
--- the Linux distributions do not package; the behaviour is the same.
+-- fast decoder of its own for hex in bulk.
 decodeHex :: (ConvertibleStrings a ByteString) => a -> Maybe ByteString
 decodeHex str = BS.pack <$> pairs (BS.unpack (cs str))
   where

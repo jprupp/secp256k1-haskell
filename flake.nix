@@ -23,15 +23,10 @@
       perSystem = lib.genAttrs systems (system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          hl = pkgs.haskell.lib.compose;
-          # what nixpkgs lacks of stack.yaml, and the package itself
+          # the package, with the C library named: cabal2nix takes libsecp256k1
+          # for the old Haskell binding of that name
           overlay = final: prev:
             let
-              hackage = pkg: ver: sha256: final.callHackageDirect { inherit pkg ver sha256; } { };
-              # a revision of Hackage: the hash of the revised .cabal
-              revised = revision: cabal: hl.overrideCabal { inherit revision; editedCabalFile = cabal; };
-              # cabal2nix takes the C library libsecp256k1 for the old
-              # Haskell binding of that name: name the C library
               c = { secp256k1 = pkgs.secp256k1; };
             in {
               # Nix runs the tests of the package in its build (doCheck, the

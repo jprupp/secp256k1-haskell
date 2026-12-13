@@ -2,9 +2,7 @@
 -- flags they take.
 --
 -- The package needs these only once, to make its global context in
--- "Crypto.Secp256k1.Internal.Context". The tests also use them, to exercise
--- the raw bindings of "Crypto.Secp256k1.Internal.BaseOps" on contexts of
--- their own.
+-- "Crypto.Secp256k1.Internal.Context".
 --
 -- This module is hidden: the package does not expose it, nor any other
 -- module that makes, takes or names a context. The one global context is the
@@ -29,15 +27,10 @@ data LCtx
 -- | Flags passed to @secp256k1_context_create@.
 type CtxFlags = CUInt
 
--- | @SECP256K1_CONTEXT_SIGN@. Deprecated upstream since 0.2.0, where it means
--- the same as @SECP256K1_CONTEXT_NONE@.
-sign :: CtxFlags
-sign = 0x0201
-
 -- | @SECP256K1_CONTEXT_SIGN@ and @SECP256K1_CONTEXT_VERIFY@ together, which
--- the global context of the package is created with. The package requires libsecp256k1 0.2.0 or later for its
--- Schnorr bindings, and from that version on these flags mean the same as
--- @SECP256K1_CONTEXT_NONE@. Passing them is harmless.
+-- the global context of the package is created with. The package requires
+-- libsecp256k1 0.2.0 or later, where these flags are deprecated and mean the
+-- same as @SECP256K1_CONTEXT_NONE@. Passing them is harmless.
 signVerify :: CtxFlags
 signVerify = 0x0301
 
@@ -45,12 +38,6 @@ signVerify = 0x0301
 foreign import ccall safe "secp256k1.h secp256k1_context_create"
   contextCreate ::
     CtxFlags ->
-    IO (Ptr LCtx)
-
--- | Binding to @secp256k1_context_clone@.
-foreign import ccall safe "secp256k1.h secp256k1_context_clone"
-  contextClone ::
-    Ptr LCtx ->
     IO (Ptr LCtx)
 
 -- | Binding to @secp256k1_context_destroy@.

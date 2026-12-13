@@ -448,10 +448,9 @@ prop_roundTrip key m =
 The exposed internal modules are `Base`, `Recovery`, `EllSwift`, `ForeignTypes`
 and `Util`. The modules that hold the global context (`Context`), create
 contexts (`ContextOps`) or bind the C functions, which all take a context
-(`BaseOps`, `RecoveryOps`, `EllSwiftOps`), are hidden. Nothing a program can import makes, takes or names
-a context, so the raw foreign imports cannot be called from outside the
-package. The tests reach them by compiling the sources of the library
-themselves.
+(`BaseOps`, `RecoveryOps`, `EllSwiftOps`), are hidden. Nothing a program can
+import makes, takes or names a context, so the raw foreign imports cannot be
+called from outside the package.
 
 ## Security notes
 

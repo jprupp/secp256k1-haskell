@@ -37,8 +37,6 @@ library:
     - cbits/illegal_callback.c
   ghc-options:
     - -Wall
-  generated-exposed-modules:
-    - Paths_secp256k1_haskell
   # The modules that hold the global context, or whose bindings make, take or
   # name a context, are hidden, so that no user of the package can reach a
   # context. Every other module in src is exposed.
@@ -68,16 +66,7 @@ library:
 tests:
   spec:
     main: Spec.hs
-    # The tests compile the sources of the library themselves instead of
-    # depending on it, because they test the raw bindings in its hidden
-    # modules.
-    source-dirs:
-      - test
-      - src
-    c-sources:
-      - cbits/illegal_callback.c
-    pkg-config-dependencies:
-      - libsecp256k1 >= 0.2.0
+    source-dirs: test
     ghc-options:
       - -Wall
       - -threaded
@@ -87,23 +76,12 @@ tests:
       build-tool-depends:
           hspec-discover:hspec-discover
     dependencies:
+      - secp256k1-haskell
       - hspec
       - hspec-core
       - monad-par
-      - mtl
-      - HUnit
     when:
       - condition: flag(recovery)
         cpp-options: -DRECOVERY
-        other-modules:
-          - Crypto.Secp256k1.Internal.Recovery
-          - Crypto.Secp256k1.Internal.RecoveryOps
-          - Crypto.Secp256k1.Recovery
       - condition: flag(ellswift)
         cpp-options: -DELLSWIFT
-        pkg-config-dependencies:
-          - libsecp256k1 >= 0.4.0
-        other-modules:
-          - Crypto.Secp256k1.EllSwift
-          - Crypto.Secp256k1.Internal.EllSwift
-          - Crypto.Secp256k1.Internal.EllSwiftOps
