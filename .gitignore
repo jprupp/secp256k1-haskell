@@ -18,4 +18,5 @@ cabal.sandbox.config
 .stack-work
 TAGS
 .haskell-dev/
+dist-haskell-dev*/
 .stack-work-docs/

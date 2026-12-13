@@ -9,8 +9,9 @@ in which the first two numbers together are the major version.
 
 ### Added
 
-- `flake.nix`, for the tests and the documentation with Nix: the outputs
-  `dev-tests`, `release-tests` and `docs` that `haskell-dev --nix` builds.
+- `flake.nix`, for the tests and the documentation with Nix: the package,
+  whose build runs the tests, and a development shell (`nix develop`), in
+  which `haskell-dev --nix` runs Cabal without Hackage.
 
 ### Changed
 - No dependency on `base16`, which the Linux distributions do not package.
