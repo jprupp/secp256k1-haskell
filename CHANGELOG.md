@@ -13,6 +13,12 @@ in which the first two numbers together are the major version.
   whose build runs the tests, and a development shell (`nix develop`), in
   which `haskell-dev --nix` runs Cabal without Hackage.
 
+### Removed
+
+- Four unused bindings of the hidden module `Crypto.Secp256k1.Internal.ContextOps`:
+  `none`, `verify`, `contextDestroyFunPtr` and `setErrorCallback`. The
+  `.travis.yml` of the project, which CI replaced long ago.
+
 ### Changed
 - No dependency on `base16`, which the Linux distributions do not package.
   The hex of `Show`, `Read` and `IsString` of keys, signatures, messages,

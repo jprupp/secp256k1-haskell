@@ -27,6 +27,7 @@ key recovery for Bitcoin signed messages.
 - [Differences from Bitcoin Core](#differences-from-bitcoin-core)
 - [Module overview](#module-overview)
 - [Security notes](#security-notes)
+- [Building and testing](#building-and-testing)
 - [Development](#development)
 - [Related projects](#related-projects)
 - [License](#license)
@@ -498,12 +499,10 @@ nix develop -c cabal haddock   # the Haddock pages
 ```sh
 git clone https://github.com/jprupp/secp256k1-haskell.git
 cd secp256k1-haskell
-
-stack build                        # build against the system library
-stack --nix build                  # or take GHC and libsecp256k1 from nixpkgs
-stack test                         # run the tests
-stack haddock --no-haddock-deps    # build the API documentation
 ```
+
+[Building and testing](#building-and-testing) says how to build, test and
+document it.
 
 `package.yaml` is the source of the package description. Change it rather than
 `secp256k1-haskell.cabal`, which [hpack](https://github.com/sol/hpack)
@@ -511,8 +510,7 @@ generates.
 
 The tests are in `test/` and use [hspec](https://hspec.github.io/) and
 QuickCheck, with published test vectors from RFC 6979, Bitcoin Core and
-BIP-340. CI runs them with the system library and
-with `stack --nix`.
+BIP-340. CI runs them with the system library and with Nix.
 
 ### Contributing
 
