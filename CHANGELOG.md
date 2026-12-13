@@ -9,60 +9,34 @@ in which the first two numbers together are the major version.
 
 ### Added
 
-- `flake.nix`, for the tests and the documentation with Nix: the package,
-  whose build runs the tests, and a development shell (`nix develop`), in
-  which `haskell-dev --nix` runs Cabal without Hackage.
+- `flake.nix`: the package, whose build runs the tests, and a development
+  shell (`nix develop`) for Cabal.
 
 ### Removed
 
-- Four unused bindings of the hidden module `Crypto.Secp256k1.Internal.ContextOps`:
-  `none`, `verify`, `contextDestroyFunPtr` and `setErrorCallback`.
-- The `.travis.yml` of the project, which CI replaced long ago.
-- `contextClone` and `sign` of the hidden module
-  `Crypto.Secp256k1.Internal.ContextOps` and `ecSecKeyVerify` of the hidden
-  module `Crypto.Secp256k1.Internal.BaseOps`, which only their own tests
-  called.
-- The module `Paths_secp256k1_haskell` is no longer exposed: Cabal's
-  generated module was listed among the exposed modules by mistake.
+- Unused bindings of the hidden modules `Crypto.Secp256k1.Internal.ContextOps`
+  (`none`, `verify`, `contextDestroyFunPtr`, `setErrorCallback`,
+  `contextClone`, `sign`) and `Crypto.Secp256k1.Internal.BaseOps`
+  (`ecSecKeyVerify`).
+- `.travis.yml`, which CI replaced long ago.
+- `Paths_secp256k1_haskell` is no longer listed among the exposed modules.
 
 ### Changed
 
-- The lower bound of `base` is 4.16 (GHC 9.2), which the sources need; the
-  test suite no longer lists `entropy` and `string-conversions`, and the
-  generated `Paths_` module is left out of it.
-- The test suite depends on the library instead of compiling its sources
-  again, since no test reaches a hidden module now. It no longer needs
-  `mtl` or `HUnit`.
+- The lower bound of `base` is 4.16 (GHC 9.2), which the sources need.
 - No dependency on `base16`, which the Linux distributions do not package.
-  The hex of `Show`, `Read` and `IsString` of keys, signatures, messages,
-  tweaks and ElligatorSwift encodings is read and written by a few lines of
-  this package (`Crypto.Secp256k1.Internal.Util`), with the same behaviour:
-  either case of digit is read, an odd number of digits or any other
-  character is refused, and `show` writes lowercase hex between quotes.
-  The tests check those edges. A project that builds with Stack no longer
-  needs `base16-2.0` in its `extra-deps`.
-- The tests no longer check the same code twice. The tests of the raw
-  bindings that the public functions call went (parse and serialize keys
-  and DER signatures, sign, verify, create a public key, tweak and combine
-  keys): the public tests call those same bindings with the same vectors.
-  No raw test stays. The three tests in parallel are one, over 64 values a
-  case, and a value of each type checks its `Read` and its `IsString` in one
-  property. Gone too: "is deterministic" of `signMsg` and `signRecMsg`,
-  which compared a pure function with itself; the rejections by
-  `verifySchnorr` of another key and another message, which the false
-  vectors of BIP-340 cover; and the signing for a Taproot output key, which
-  the seven vectors of BIP-341 cover.
-- A property runs 10 cases instead of the 100 of QuickCheck, set once for
-  the suite in `test/SpecHook.hs`; the edges are examples: the export and
-  import of G and of -G (odd y), compressed and not, and the x-only form of
-  -G. The suite takes a tenth of a second where it took six.
-- No property restates a fixed vector or another test: those that the
-  vectors of RFC 6979, Bitcoin Core and BIPs 340, 341 and 324 pin, the round
-  trips that the parallel test runs, and libsecp256k1's own guarantees
-  (lower S, recovery ids 0 and 1, rejection of another key or message) are
-  gone; a zero tweak, a single key and a sum at infinity combined, zero
-  added to -G as an x-only key and a key with a zero x became examples.
-  174 examples where there were 232.
+  The hex of `Show`, `Read` and `IsString` is read and written by
+  `Crypto.Secp256k1.Internal.Util`, with the same behaviour: either case of
+  digit is read, an odd number of digits or any other character is refused,
+  and `show` writes lowercase hex between quotes. A project that builds with
+  Stack no longer needs `base16-2.0` in its `extra-deps`.
+- The test suite depends on the library instead of compiling its sources
+  again, and no longer needs `entropy`, `string-conversions`, `mtl` or
+  `HUnit`. It no longer repeats checks that the vectors of RFC 6979, Bitcoin
+  Core and BIPs 340, 341 and 324 already make, or tests the raw bindings
+  separately. A property runs 10 cases instead of 100 (set in
+  `test/SpecHook.hs`), and edge cases are examples. The suite takes a tenth of
+  a second where it took six.
 
 ## [3.1.1] - 2026-12-02
 

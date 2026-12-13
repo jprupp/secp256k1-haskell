@@ -1,44 +1,12 @@
 -- | ECDSA and BIP-340 Schnorr signatures on the secp256k1 curve, through
 -- <https://github.com/bitcoin-core/secp256k1 libsecp256k1>.
 --
--- == Purpose
---
--- secp256k1 is the elliptic curve of Bitcoin, and libsecp256k1 is the C
--- library Bitcoin Core uses for it: constant-time where secrets are involved,
--- hardened against side channels, exhaustively tested and reviewed. Getting
--- elliptic curve cryptography right is hard enough that a Haskell program
--- should not reimplement it. This package gives Haskell the same library, with
--- types that make the common mistakes hard to make.
---
--- == Design
---
--- * __Valid by construction.__ Every value goes through a smart constructor or
---   an import function that checks it. Code that holds a t'PubKey' or a t'Sig'
---   never has to wonder whether it is a point on the curve or a well-formed
---   signature, and invalid input is refused at the boundary where it arrives.
---
--- * __Never abort.__ The C library calls @abort()@ on an illegal argument by
---   default, which kills the whole Haskell process and cannot be caught. The
---   context of this package replaces that callback, so a bad argument becomes
---   'Nothing', 'False' or an exception instead.
---
--- * __No context to carry.__ libsecp256k1 wants a context object in every
---   call. The package keeps one for the whole process and passes it itself,
---   so no function here takes one. See Contexts below.
---
--- * __Pure where the mathematics is pure.__ Signing, verifying and tweaking are
---   deterministic functions of their inputs, so they are pure functions here.
---   Only the operations that need fresh randomness, such as 'signSchnorrIO',
---   run in 'IO'.
---
--- * __Standard encodings at the edges.__ Values print and parse in the encodings
---   other software understands (SEC1, DER, compact, BIP-340), never in the
---   library's internal memory layout, which differs between platforms.
---
--- * __Bitcoin Core compatibility is explicit.__ Where Bitcoin Core does
---   something beyond the standards, such as low-R grinding or accepting high-S
---   signatures from old blocks, this package offers it as a separate function
---   and documents the difference, rather than silently picking one behaviour.
+-- Every value is checked where it enters the program, so a t'PubKey' is
+-- always a point on the curve and a t'Sig' always well formed. A bad argument
+-- never aborts the process: it gives 'Nothing', 'False' or an exception.
+-- Signing, verifying and tweaking are pure; only operations that need fresh
+-- randomness, such as 'signSchnorrIO', run in 'IO'. The README has the
+-- examples and the design in full.
 --
 -- == Values
 --
@@ -90,38 +58,29 @@
 --
 -- == Contexts
 --
--- There is no context in this API. libsecp256k1 needs a context object for
--- every call, which holds its error callbacks and the random blinding values
--- that protect secret key operations against side-channel leakage. The
--- package keeps a single global one and uses it for every function.
+-- libsecp256k1 needs a context object for every call. It holds the error
+-- callback and the random blinding values that protect secret key operations
+-- against side channels. No function here takes one: the package keeps a
+-- single global context.
 --
--- * __When it is created.__ The first time a function that needs it is
---   evaluated, and once per process, even when several threads get there
---   together. Programs that never use the package never pay for it. The first
---   call is slower than the following ones by the time it takes to create the
---   context and read 32 bytes from the operating system's secure random
+-- * __Created on first use__, once per process, even when several threads
+--   arrive together. That call is slower than later ones: it creates the
+--   context and reads 32 bytes from the operating system's secure random
 --   source. If that fails, the call raises an error.
 --
--- * __Randomized once.__ The context is seeded with those 32 bytes before it
---   is used, as libsecp256k1 recommends. The blinding changes how the
---   computation runs, not its results.
+-- * __Randomized once__, with those bytes, before anything uses it. Blinding
+--   changes how the computation runs, not its results.
 --
--- * __Never re-randomized.__ After its creation the context is only read,
---   which is what makes it safe to use from any number of threads without a
---   lock, and what lets signing stay a pure function. Randomizing again
---   writes to the context, and doing that while another thread signs is a
---   data race in the C library. So the package has no function for it, and
---   the context is in a hidden module where no other code can reach it
---   either.
+-- * __Never changed again.__ The context is only read, so any number of
+--   threads can use it without a lock, and signing can stay pure.
+--   Randomizing it again while another thread signs would be a data race in
+--   the C library, so there is no function for it, and the context is in a
+--   hidden module.
 --
--- * __The trade-off.__ A program cannot have a context per thread or per
---   use, and cannot re-randomize one during a long run. In exchange, no
---   signature carries a context argument that holds no information, a
---   context cannot be modified under a thread that is using it, and
---   instances such as 'Show' and 'Read' use the same randomized context as
---   everything else.
+-- * __Never destroyed.__
 --
--- The context is never destroyed. It lives as long as the process.
+-- The trade-off: no context per thread, and no re-randomizing during a long
+-- run.
 --
 -- == Differences from Bitcoin Core
 --
