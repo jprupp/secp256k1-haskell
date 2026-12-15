@@ -15,6 +15,9 @@ extra-source-files:
 extra-doc-files:
   - CHANGELOG.md
   - README.md
+ghc-options:
+  - -Wall
+  - -Wcompat
 flags:
   recovery:
     description: >-

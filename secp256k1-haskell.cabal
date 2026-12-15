@@ -50,7 +50,7 @@ library
       Crypto.Secp256k1.Internal.ContextOps
   hs-source-dirs:
       src
-  ghc-options: -Wall
+  ghc-options: -Wall -Wcompat -Wall
   c-sources:
       cbits/illegal_callback.c
   pkgconfig-depends:
@@ -91,7 +91,7 @@ test-suite spec
       SpecHook
   hs-source-dirs:
       test
-  ghc-options: -Wall -threaded -rtsopts -with-rtsopts=-N
+  ghc-options: -Wall -Wcompat -Wall -threaded -rtsopts -with-rtsopts=-N
   build-depends:
       QuickCheck >=2.9.2 && <2.18
     , base >=4.16 && <5
