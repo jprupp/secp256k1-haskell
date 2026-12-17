@@ -90,9 +90,9 @@ tests:
           hspec-discover:hspec-discover
     dependencies:
       - secp256k1-haskell
-      - hspec
-      - hspec-core
-      - monad-par
+      - hspec < 2.12
+      - hspec-core < 2.12
+      - monad-par < 0.4
     when:
       - condition: flag(recovery)
         cpp-options: -DRECOVERY
