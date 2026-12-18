@@ -284,15 +284,15 @@ git clone https://github.com/jprupp/secp256k1-haskell.git
 cd secp256k1-haskell
 nix develop                       # GHC, every dependency, cabal-install, hpack
 nix develop -c cabal build        # build
-nix develop -c cabal test         # test
+haskell-dev test                  # test
 nix develop -c cabal haddock      # documentation
 ```
 
 [haskell-dev](https://github.com/jprupp/tools) wraps this: `haskell-dev build`,
 `haskell-dev test` and `haskell-dev docs` use Nix, as `haskell-dev.toml` says;
-`--stack` or `--cabal` picks another builder. `nix build` builds the library
+`--stack` picks Stack. `nix build` builds the library
 and runs its tests in Nix's sandbox; a failing test fails the build. Stack
-(`stack build`, `stack test`) and plain Cabal work too, and CI runs Stack with
+(`stack build`, `stack test`) works too, and CI runs Stack with
 the system library. Nix sees only files that git knows: `git add -N` a new file
 before building.
 
