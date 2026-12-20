@@ -1,4 +1,5 @@
 {-# LANGUAGE FlexibleContexts #-}
+{-# LANGUAGE FlexibleInstances #-}
 
 -- | Helpers to move bytes between Haskell and the C library safely.
 --
@@ -15,13 +16,24 @@ import Crypto.Secp256k1.Internal.ForeignTypes (Seed32)
 import Data.Bits (shiftL, (.|.))
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
-import Data.ByteString.Builder (byteStringHex, toLazyByteString)
+import Data.ByteString.Builder (byteStringHex, stringUtf8, toLazyByteString)
+import qualified Data.ByteString.Lazy as BL
 import qualified Data.ByteString.Lazy.Char8 as BLC
 import qualified Data.ByteString.Unsafe as BU
-import Data.String.Conversions (ConvertibleStrings, cs)
 import Foreign (Ptr, castPtr, copyBytes, free, mallocBytes)
 import Foreign.C (CSize (..))
 import System.Entropy (getEntropy)
+
+-- | The text that 'decodeHex' reads: a 'ByteString', or a 'String' as its
+-- UTF-8 bytes.
+class HexText a where
+  hexTextBytes :: a -> ByteString
+
+instance HexText ByteString where
+  hexTextBytes = id
+
+instance HexText [Char] where
+  hexTextBytes = BL.toStrict . toLazyByteString . stringUtf8
 
 -- | Decode hex, in lowercase, uppercase or both mixed, or 'Nothing' if the
 -- string has an odd number of digits or any character that is not one of
@@ -32,8 +44,8 @@ import System.Entropy (getEntropy)
 -- digits at a time, so it is short rather than fast: a list of bytes and a
 -- test of each digit. haskoin-core, which depends on this package, has a
 -- fast decoder of its own for hex in bulk.
-decodeHex :: (ConvertibleStrings a ByteString) => a -> Maybe ByteString
-decodeHex str = BS.pack <$> pairs (BS.unpack (cs str))
+decodeHex :: (HexText a) => a -> Maybe ByteString
+decodeHex str = BS.pack <$> pairs (BS.unpack (hexTextBytes str))
   where
     pairs (high : low : rest) = do
       h <- hexDigit high
