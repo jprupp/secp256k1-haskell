@@ -45,7 +45,6 @@ library:
   source-dirs: src
   dependencies:
     - entropy >=0.3.8 && <0.5
-    - string-conversions >=0.4 && <0.5
   c-sources:
     - cbits/illegal_callback.c
   ghc-options:

@@ -5,6 +5,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to the [Haskell Package Versioning Policy](https://pvp.haskell.org/),
 in which the first two numbers together are the major version.
 
+## [Unreleased]
+
+### Changed
+
+- No longer depends on `string-conversions`. `Crypto.Secp256k1.Internal.Util.decodeHex`
+  (internal) reads a `ByteString` or a `String`, as before in use, through the
+  class `HexText` instead of `ConvertibleStrings`.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added
