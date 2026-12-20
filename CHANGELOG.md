@@ -7,6 +7,12 @@ in which the first two numbers together are the major version.
 
 ## [Unreleased]
 
+### Breaking changes
+
+- `signSchnorrIO` and `ellSwiftCreateIO` run in plain `IO` instead of any
+  `MonadIO m`. Code in another monad calls them through `liftIO`. The next
+  release is a major version (3.3.0).
+
 ### Changed
 
 - No longer depends on `string-conversions`. `Crypto.Secp256k1.Internal.Util.decodeHex`

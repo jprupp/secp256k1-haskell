@@ -21,7 +21,6 @@ module Crypto.Secp256k1.Internal.EllSwift where
 
 import Control.DeepSeq (NFData)
 import Control.Exception (evaluate)
-import Control.Monad.IO.Class (MonadIO (..))
 import Crypto.Secp256k1.Internal.Base (PubKey (..), SecKey (..))
 import Crypto.Secp256k1.Internal.Context (globalContext)
 import Crypto.Secp256k1.Internal.EllSwiftOps qualified as Ops
@@ -148,8 +147,8 @@ ellSwiftCreate (SecKey sec_key) aux = case aux of
 
 -- | 'ellSwiftCreate' with 32 bytes of fresh auxiliary randomness from the
 -- operating system, as Bitcoin Core does for every connection.
-ellSwiftCreateIO :: (MonadIO m) => SecKey -> m EllSwift
-ellSwiftCreateIO key = liftIO $ do
+ellSwiftCreateIO :: SecKey -> IO EllSwift
+ellSwiftCreateIO key = do
   aux <- getEntropy 32
   evaluate . fromMaybe (error "getEntropy gave the wrong length") $ ellSwiftCreate key (Just aux)
 

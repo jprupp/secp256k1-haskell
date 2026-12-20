@@ -25,7 +25,6 @@ module Crypto.Secp256k1.Internal.Base where
 import Control.DeepSeq (NFData)
 import Control.Exception (evaluate, finally)
 import Control.Monad (guard, join, replicateM, unless, (<=<))
-import Control.Monad.IO.Class (MonadIO, liftIO)
 import Crypto.Secp256k1.Internal.BaseOps
   ( ecPubKeyCombine,
     ecPubKeyCreate,
@@ -809,8 +808,8 @@ signSchnorrWithAux key m aux
 -- | Sign a message hash with BIP-340 and fresh auxiliary randomness from the
 -- system, as BIP-340 recommends. The signature is different each time. It is
 -- verified before it is returned, as in 'signSchnorr'.
-signSchnorrIO :: (MonadIO m) => SecKey -> Msg -> m SchnorrSig
-signSchnorrIO key m = liftIO $ do
+signSchnorrIO :: SecKey -> Msg -> IO SchnorrSig
+signSchnorrIO key m = do
   aux <- getEntropy 32
   evaluate (signSchnorrInternal key m (Just aux))
 
