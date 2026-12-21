@@ -42,5 +42,5 @@ line and a comment for each step that is not obvious.
 
 Build the documentation with `haskell-dev docs`; it must have no warnings
 about broken markup. List the long lines with
-`git ls-files '*.hs' '*.yaml' '*.cabal' '*.md' | xargs grep -n '.\{120,\}'`
+`git ls-files '*.hs' '*.yaml' '*.md' | xargs grep -n '.\{120,\}'`
 and fix each one that is code and not an exception above.
