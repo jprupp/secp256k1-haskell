@@ -15,4 +15,5 @@ jobs:
     uses: jprupp/tools/.github/workflows/haskell-stack.yml@master
     with:
       werror: true
+      test-timing: true
       apt-packages: libsecp256k1-dev pkg-config
