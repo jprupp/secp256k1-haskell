@@ -311,7 +311,8 @@ vectors from RFC 6979, Bitcoin Core and the BIPs.
 
 Pull requests are welcome. Add tests for the behaviour you change, with
 published vectors where they exist. Keep the documentation in step with the
-code, as `CLAUDE.md` describes, and describe the change in `CHANGELOG.md`
+code, as the `CLAUDE.md` of
+[jprupp/haskoin](https://github.com/jprupp/haskoin) describes, and describe the change in `CHANGELOG.md`
 ([Keep a Changelog](https://keepachangelog.com/en/1.0.0/)).
 
 ## Related projects
