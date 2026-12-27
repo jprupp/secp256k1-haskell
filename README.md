@@ -279,28 +279,25 @@ import makes, takes or names a context.
 
 ## Development
 
+The `stack.yaml` and the Nix flake that build this package are in
+[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
+project as a submodule, this one in `repos/secp256k1-haskell`. In a clone of it:
+
 ```sh
-git clone https://github.com/jprupp/secp256k1-haskell.git
-cd secp256k1-haskell
-nix develop                       # GHC, every dependency, cabal-install, hpack
-nix develop -c cabal build        # build
-haskell-dev test                  # test
-nix develop -c cabal haddock      # documentation
+stack test secp256k1-haskell                                       # build and test with Stack
+nix build '.?submodules=1#secp256k1-haskell'                       # the library
+nix build '.?submodules=1#checks.x86_64-linux.secp256k1-haskell'   # the same, with its tests run in Nix's sandbox
+nix develop '.?submodules=1#secp256k1-haskell'                     # a shell with GHC and the dependencies
 ```
 
-[haskell-dev](https://github.com/jprupp/tools) wraps this: `haskell-dev build`,
-`haskell-dev test` and `haskell-dev docs` use Nix, as `haskell-dev.toml` says;
-`--stack` picks Stack. `nix build` builds the library
-and runs its tests in Nix's sandbox; a failing test fails the build. Stack
-(`stack build`, `stack test`) works too, and CI runs Stack with
-the system library. Nix sees only files that git knows: `git add -N` a new file
-before building.
+[haskell-dev](https://github.com/jprupp/tools) is the everyday tool: in the folder of this package, `haskell-dev build`,
+`haskell-dev test` and `haskell-dev docs` run Cabal in that shell, compiling only what changed; `--stack` runs one of
+them with Stack instead.
 
-To use the package from another flake, add
-`inputs.secp256k1-haskell.url = "github:jprupp/secp256k1-haskell";` and take
-`secp256k1-haskell.packages.${system}.default`. The project's binary cache,
-`https://packages.haskoin.com/nix`, is named in `flake.nix`; Nix uses it for a
-user it trusts, or with `--accept-flake-config`.
+Nix sees only files that git knows: `git add -N` a new file before building. The flake names the project's binary
+cache, `https://packages.haskoin.com/nix`; Nix uses it for a user it trusts, or with `--accept-flake-config`.
+
+CI runs Stack with the system's library.
 
 `package.yaml` is the source of the package description; change it, not the
 `.cabal` file that [hpack](https://github.com/sol/hpack) generates. The tests

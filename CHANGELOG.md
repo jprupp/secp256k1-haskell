@@ -19,6 +19,11 @@ in which the first two numbers together are the major version.
   (internal) reads a `ByteString` or a `String`, as before in use, through the
   class `HexText` instead of `ConvertibleStrings`.
 
+### Removed
+
+- `stack.yaml` and `flake.nix`: those of [jprupp/haskoin](https://github.com/jprupp/haskoin)
+  build the package.
+
 ## [3.2.0] - 2026-12-15
 
 ### Added

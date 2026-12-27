@@ -1,5 +1,0 @@
-resolver: nightly-2026-12-26
-nix:
-  packages:
-    - secp256k1
-    - pkg-config
