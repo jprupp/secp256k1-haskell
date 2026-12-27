@@ -1,7 +1,6 @@
 # secp256k1-haskell
 
 [![Hackage](https://img.shields.io/hackage/v/secp256k1-haskell.svg)](https://hackage.haskell.org/package/secp256k1-haskell)
-[![CI](https://github.com/jprupp/secp256k1-haskell/actions/workflows/ci.yml/badge.svg)](https://github.com/jprupp/secp256k1-haskell/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/jprupp/secp256k1-haskell/blob/master/LICENSE)
 
 Haskell bindings to [libsecp256k1](https://github.com/bitcoin-core/secp256k1),
@@ -296,8 +295,6 @@ them with Stack instead.
 
 Nix sees only files that git knows: `git add -N` a new file before building. The flake names the project's binary
 cache, `https://packages.haskoin.com/nix`; Nix uses it for a user it trusts, or with `--accept-flake-config`.
-
-CI runs Stack with the system's library.
 
 `package.yaml` is the source of the package description; change it, not the
 `.cabal` file that [hpack](https://github.com/sol/hpack) generates. The tests
