@@ -278,36 +278,11 @@ import makes, takes or names a context.
 
 ## Development
 
-The `stack.yaml` and the Nix flake that build this package are in
-[jprupp/haskoin](https://github.com/jprupp/haskoin), which has every package of the
-project as a submodule, this one in `repos/secp256k1-haskell`. In a clone of it:
+Follow the [Haskoin development guide](https://github.com/jprupp/haskoin/blob/master/DEVELOPMENT.md).
+In `repos/secp256k1-haskell`, run `haskell-dev test`.
 
-```sh
-stack test secp256k1-haskell                                       # build and test with Stack
-nix build '.?submodules=1#secp256k1-haskell'                       # the library
-nix build '.?submodules=1#checks.x86_64-linux.secp256k1-haskell'   # the same, with its tests run in Nix's sandbox
-nix develop '.?submodules=1#secp256k1-haskell'                     # a shell with GHC and the dependencies
-```
-
-[haskell-dev](https://github.com/jprupp/tools) is the everyday tool: in the folder of this package, `haskell-dev build`,
-`haskell-dev test` and `haskell-dev docs` run Cabal in that shell, compiling only what changed; `--stack` runs one of
-them with Stack instead.
-
-Nix sees only files that git knows: `git add -N` a new file before building. The flake names the project's binary
-cache, `https://packages.haskoin.com/nix`; Nix uses it for a user it trusts, or with `--accept-flake-config`.
-
-`package.yaml` is the source of the package description; change it, not the
-`.cabal` file that [hpack](https://github.com/sol/hpack) generates. The tests
-in `test/` use [hspec](https://hspec.github.io/) and QuickCheck, with published
-vectors from RFC 6979, Bitcoin Core and the BIPs.
-
-### Contributing
-
-Pull requests are welcome. Add tests for the behaviour you change, with
-published vectors where they exist. Keep the documentation in step with the
-code, as the `AGENTS.md` of
-[jprupp/haskoin](https://github.com/jprupp/haskoin) describes, and describe the change in `CHANGELOG.md`
-([Keep a Changelog](https://keepachangelog.com/en/1.0.0/)).
+The tests use hspec and QuickCheck with vectors from RFC 6979, Bitcoin Core and the BIPs.
+Use published vectors when adding tests.
 
 ## Related projects
 
