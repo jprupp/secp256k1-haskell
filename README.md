@@ -49,7 +49,7 @@ your snapshot lacks it:
 
 ```yaml
 extra-deps:
-  - secp256k1-haskell-3.1.2
+  - secp256k1-haskell-3.3.0
 ```
 
 ### Package flags
